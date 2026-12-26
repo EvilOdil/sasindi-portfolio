@@ -1,0 +1,701 @@
+{
+  "site": {
+    "name": "Sasindi",
+    "owner": "Sasindi Peiris",
+    "talk": {
+      "label": "Let’s talk",
+      "url": "#contact"
+    },
+    "github": "https://github.com/sasindipeiris",
+    "linkedin": "https://www.linkedin.com/in/sasindi-peiris-5a8196294/",
+    "email": "sasindipeiris2@gmail.com",
+    "cv": "/Sasindi-Peiris-CV.pdf"
+  },
+  "tagIcons": {
+    "PyTorch": "pytorch.svg",
+    "TensorFlow": "tensorflow.svg",
+    "Hugging Face": "huggingface.svg",
+    "MONAI": "monai-mono.png",
+    "ITK": "itk.png",
+    "ITK-SNAP": "itksnap.png",
+    "Python": "python.svg",
+    "C++": "cplusplus.svg",
+    "Java": "java.svg",
+    "SQL": "sql.svg",
+    "Git": "git.svg",
+    "Bitbucket": "bitbucket.svg"
+  },
+  "venues": [
+    {
+      "id": "home",
+      "menu": "Home",
+      "place": "The village",
+      "cards": [
+        {
+          "side": "left",
+          "portrait": "sasindi.webp",
+          "hello": "Hello, I’m Sasindi Peiris",
+          "title": "I teach machines to notice small things.",
+          "text": "I’m an engineering student with a deep passion for computer vision and deep learning. I enjoy researching these fields and applying them to solve practical problems.",
+          "button": {
+            "label": "Start the walk",
+            "url": "#about"
+          }
+        },
+        {
+          "side": "right",
+          "title": "Currently",
+          "logo": "teaai.png",
+          "text": "AI Engineer Intern at TeaAI, and a final-year engineering undergraduate at the University of Moratuwa.",
+          "tags": [
+            "PyTorch",
+            "TensorFlow",
+            "Hugging Face",
+            "MONAI",
+            "Python",
+            "C++"
+          ]
+        },
+        {
+          "side": "right",
+          "title": "The story so far",
+          "text": "School prefect, debater, event host, AI engineer. The book tells it in pictures.",
+          "book": {
+            "title": "The story so far",
+            "pages": [
+              {
+                "photo": "village.jpg",
+                "caption": "Where the walk begins"
+              },
+              {
+                "title": "Gampaha",
+                "text": "I studied at Lyceum International School from 2010 to 2021, in the Physical Science stream. I was Deputy Head Prefect, and a member of the debating team, the drama society and the Gavel Club."
+              },
+              {
+                "photo": "forest.jpg",
+                "title": "Moratuwa",
+                "text": "Since 2022 I have been reading for a BSc Eng (Hons) in Electronic and Telecommunication Engineering at the University of Moratuwa."
+              },
+              {
+                "photo": "library.jpg",
+                "title": "Into computer vision",
+                "text": "I joined TeaAI as an AI Engineer Intern in December 2025, and I still work there part-time on finding small objects in textured data."
+              },
+              {
+                "photo": "terrace.jpg",
+                "caption": "And the evening is still young"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "menu": "About",
+      "place": "The cottage",
+      "heading": {
+        "title": "About Sasindi"
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "When I’m not training models",
+          "text": "I compete in public speaking contests, host university events, and take on leadership roles."
+        },
+        {
+          "side": "left",
+          "title": "Clubs",
+          "list": [
+            {
+              "logo": "gavel.png",
+              "title": "Gavel Club",
+              "text": "Vice President of Education"
+            },
+            {
+              "logo": "moramaths.png",
+              "title": "Mora Maths",
+              "text": "Vice President of Education"
+            },
+            {
+              "logo": "rotaract.png",
+              "title": "Rotaract Club",
+              "text": "Co-Chair, Rotakuppiya"
+            },
+            {
+              "logo": "ieee-sb.png",
+              "title": "IEEE Student Branch",
+              "text": "Member"
+            },
+            {
+              "logo": "eclub.png",
+              "title": "E-Club",
+              "text": "Member"
+            }
+          ]
+        },
+        {
+          "side": "right",
+          "title": "University of Moratuwa",
+          "logo": "moratuwa.png",
+          "note": "2022 to present",
+          "text": "BSc Eng (Hons) in Electronic and Telecommunication Engineering, undergraduate. CGPA 3.66."
+        },
+        {
+          "side": "right",
+          "title": "Lyceum International School",
+          "logo": "lyceum.png",
+          "note": "Gampaha, 2010 to 2021",
+          "text": "Physical Science stream, Advanced Level. Z-score 2.5540.",
+          "book": {
+            "title": "School days",
+            "pages": [
+              {
+                "photo": "cottage.jpg",
+                "caption": "The cottage"
+              },
+              {
+                "title": "Advanced Level",
+                "text": [
+                  "Physical Science stream, with a Z-score of 2.5540.",
+                  "That placed me **5th in the district** and **111th on the island**."
+                ]
+              },
+              {
+                "photo": "mic.svg",
+                "title": "Finding a voice",
+                "text": "Senior Debating Team, English Drama Society and Gavel Club."
+              },
+              {
+                "photo": "medal.svg",
+                "title": "Most Outstanding Student",
+                "text": "Awarded in November 2022 for overall excellence in academics, leadership and extracurricular engagement."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "menu": "Experience",
+      "place": "The winter forest",
+      "heading": {
+        "title": "Experience",
+        "text": "Two internships, two societies and one school full of prefects."
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "AI Engineer Intern, TeaAI",
+          "logo": "teaai.png",
+          "list": [
+            {
+              "title": "Part-time",
+              "when": "Aug 2026 to present",
+              "text": "Improving the detection of small objects in textured data."
+            },
+            {
+              "title": "Full internship",
+              "when": "Dec 2025 to Jul 2026",
+              "text": "Deep learning for fine-grained classification and price forecasting."
+            }
+          ],
+          "book": {
+            "title": "Notes from TeaAI",
+            "pages": [
+              {
+                "photo": "texture.svg",
+                "title": "Small things in busy places",
+                "text": "Finding small objects in textured data, with different models, data augmentations, hyperparameter tuning and custom adjustments across the detection pipeline."
+              },
+              {
+                "title": "Research to pipeline",
+                "text": [
+                  "Researched and implemented deep learning models for fine-grained classification and price forecasting, with classical image processing where it suited the problem.",
+                  "Built several projects end to end, from first research to working pipelines, with clean code and documentation."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "Vice President of Education",
+          "logo": "gavel.png",
+          "note": "Gavel Club, Mar 2025 to Mar 2026",
+          "text": "Ran weekly educational meetings and guided members through their Toastmasters speech projects.",
+          "book": {
+            "title": "The Gavel Club",
+            "pages": [
+              {
+                "photo": "mic.svg",
+                "title": "Every week, a stage",
+                "text": "Weekly meetings on communication and leadership at the University of Moratuwa."
+              },
+              {
+                "title": "Mentoring",
+                "text": "I coordinated mentoring sessions for members preparing for public speaking competitions, and guided them through their Competent Communication speech projects."
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "Vice President of Education",
+          "logo": "moramaths.png",
+          "note": "Mathematics Society, Dec 2024 to Jan 2026",
+          "text": "Oversaw all academic and educational projects."
+        },
+        {
+          "side": "right",
+          "title": "Deputy Head Prefect",
+          "logo": "lyceum.png",
+          "note": "Lyceum International School, 2019 to 2020"
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "menu": "Projects",
+      "place": "The library",
+      "heading": {
+        "title": "Projects",
+        "text": "Six volumes. Open any of them."
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "AutoLayout",
+          "logo": "p-pcb.svg",
+          "note": "Final year project, ongoing",
+          "text": "Generating PCB layouts from circuit schematics.",
+          "book": {
+            "title": "AutoLayout",
+            "pages": [
+              {
+                "photo": "pcb.svg",
+                "caption": "From schematic to board"
+              },
+              {
+                "title": "One pass",
+                "text": "A vision language model that generates PCB layouts directly from circuit schematics, handling component placement and routing together in a single pass."
+              },
+              {
+                "title": "How it is measured",
+                "text": "A custom standalone benchmarking pipeline, based on recent literature."
+              },
+              {
+                "title": "What it taught me",
+                "text": "Preprocessing noisy datasets, parameter-efficient fine-tuning of vision language models, and reinforcement learning."
+              }
+            ]
+          }
+        },
+        {
+          "side": "left",
+          "title": "Masked Textures",
+          "logo": "p-texture.svg",
+          "note": "Research project, ongoing",
+          "text": "Adapting masked image modeling for texture images.",
+          "book": {
+            "title": "Masked Textures",
+            "pages": [
+              {
+                "photo": "texture.svg",
+                "caption": "The meaning is in the fine details"
+              },
+              {
+                "title": "The question",
+                "text": "Can self-supervised models like I-JEPA be adapted to textured images, such as histopathology and remote sensing data, where most of the critical information sits in fine details?"
+              }
+            ]
+          }
+        },
+        {
+          "side": "left",
+          "title": "Plant Disease",
+          "logo": "p-leaf.svg",
+          "note": "Personal project",
+          "text": "Mobile plant disease segmentation.",
+          "book": {
+            "title": "Plant Disease",
+            "pages": [
+              {
+                "photo": "leaf.svg",
+                "caption": "Every spot, outlined"
+              },
+              {
+                "title": "In the field",
+                "text": "A semantic segmentation model that detects and classifies fine-grained plant diseases from natural leaf photos, running on an Android phone."
+              },
+              {
+                "title": "Small enough to carry",
+                "text": "Lightweight ViTs and CNNs, mobile encoders, structural reparameterization and on-device deployment.",
+                "links": [
+                  {
+                    "label": "View on GitHub",
+                    "url": "https://github.com/sasindipeiris/mobile-plantseg"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "MobileMadCLIP",
+          "logo": "p-scan.svg",
+          "note": "Personal project",
+          "text": "Lightweight few-shot medical anomaly detection.",
+          "book": {
+            "title": "MobileMadCLIP",
+            "pages": [
+              {
+                "photo": "scan.svg",
+                "caption": "Looking for what does not belong"
+              },
+              {
+                "title": "Smaller eyes",
+                "text": "MadCLIP, a CLIP-based few-shot anomaly detection method, adapted to smaller MobileCLIP image encoders for devices with limited resources."
+              },
+              {
+                "title": "Six datasets",
+                "text": "Tested on six medical imaging datasets including MRI, CT and X-ray, with improved results over the original paper.",
+                "links": [
+                  {
+                    "label": "View on GitHub",
+                    "url": "https://github.com/sasindipeiris/MobileMadCLIP"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "Outfit Stylist",
+          "logo": "p-dress.svg",
+          "note": "Personal project",
+          "text": "Tool-calling LLM agent for outfit styling.",
+          "book": {
+            "title": "Outfit Stylist",
+            "pages": [
+              {
+                "photo": "dress.svg",
+                "caption": "What shall we wear?"
+              },
+              {
+                "title": "The agent",
+                "text": "An LLM agent that recommends outfits by calling tools for venue details, weather, wardrobe search and color matching."
+              },
+              {
+                "title": "The experiment",
+                "text": "A small language model, LoRA fine-tuned on a custom synthetic dataset, to measure the gain in tool use over the base model.",
+                "links": [
+                  {
+                    "label": "View on GitHub",
+                    "url": "https://github.com/sasindipeiris/lora-styling-agent"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "AdaLoRA VLM",
+          "logo": "p-ranks.svg",
+          "note": "Personal project",
+          "text": "Adaptive rank allocation for document question answering.",
+          "book": {
+            "title": "AdaLoRA VLM",
+            "pages": [
+              {
+                "photo": "ranks.svg",
+                "caption": "More rank where it matters"
+              },
+              {
+                "title": "The question",
+                "text": "Do parameter-efficient fine-tuning methods designed for language transfer to vision?"
+              },
+              {
+                "title": "The study",
+                "text": "LoRA and AdaLoRA fine-tuning of a small vision language model for document question answering, studying which parts of the model benefit most from adaptive rank allocation.",
+                "links": [
+                  {
+                    "label": "View on GitHub",
+                    "url": "https://github.com/sasindipeiris/adalora-vlm"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "menu": "Skills",
+      "place": "The West Wing",
+      "heading": {
+        "title": "Skills",
+        "text": "Petals that aren’t going to fall."
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "AI and computer vision",
+          "tags": [
+            "PyTorch",
+            "TensorFlow",
+            "Hugging Face",
+            "LiteRT"
+          ]
+        },
+        {
+          "side": "left",
+          "title": "Medical imaging",
+          "tags": [
+            "MONAI",
+            "ITK",
+            "ITK-SNAP"
+          ]
+        },
+        {
+          "side": "left",
+          "title": "Languages",
+          "tags": [
+            "Python",
+            "C++",
+            "Java",
+            "SQL"
+          ]
+        },
+        {
+          "side": "right",
+          "title": "Tools and cloud",
+          "tags": [
+            "Git",
+            "Bitbucket",
+            "AWS"
+          ]
+        },
+        {
+          "side": "right",
+          "title": "With people",
+          "tags": [
+            "Public speaking",
+            "Technical writing",
+            "Research"
+          ]
+        },
+        {
+          "side": "right",
+          "title": "Certifications",
+          "logo": "scroll.svg",
+          "text": "Four specializations and ten Kaggle micro-courses, with their credentials.",
+          "book": {
+            "title": "Certifications",
+            "pages": [
+              {
+                "photo": "westwing.jpg",
+                "caption": "The West Wing"
+              },
+              {
+                "title": "Deep Learning Specialization",
+                "links": [
+                  {
+                    "label": "Neural Networks and Deep Learning",
+                    "url": "https://coursera.org/verify/CL337FT8Q2J6"
+                  },
+                  {
+                    "label": "Improving Deep Neural Networks",
+                    "url": "https://coursera.org/verify/QPRBDCNC6CGA"
+                  },
+                  {
+                    "label": "Structuring Machine Learning Projects",
+                    "url": "https://coursera.org/verify/LL7SQAYLABXV"
+                  },
+                  {
+                    "label": "Convolutional Neural Networks",
+                    "url": "https://coursera.org/verify/6KWU3RP424DZ"
+                  },
+                  {
+                    "label": "Sequence Models",
+                    "url": "https://coursera.org/verify/5RVRYDMD9NM5"
+                  }
+                ]
+              },
+              {
+                "title": "Machine Learning Specialization",
+                "links": [
+                  {
+                    "label": "Supervised Machine Learning: Regression and Classification",
+                    "url": "https://coursera.org/verify/9VA6J9JAR45A"
+                  },
+                  {
+                    "label": "Advanced Learning Algorithms",
+                    "url": "https://coursera.org/verify/SUBJARFHDZZ6"
+                  },
+                  {
+                    "label": "Unsupervised Learning, Recommenders, Reinforcement Learning",
+                    "url": "https://coursera.org/verify/4GSV5MJUUTT8"
+                  }
+                ]
+              },
+              {
+                "title": "Devices and signals",
+                "links": [
+                  {
+                    "label": "Introduction to the Internet of Things and Embedded Systems",
+                    "url": "https://coursera.org/verify/CDCBFPS75LY5"
+                  },
+                  {
+                    "label": "The Arduino Platform and C Programming",
+                    "url": "https://coursera.org/verify/YSLS8TQLXWWE"
+                  },
+                  {
+                    "label": "Digital Signal Processing: Basic Concepts and Algorithms",
+                    "url": "https://coursera.org/verify/SXTYJ8HSJNDC"
+                  }
+                ]
+              },
+              {
+                "title": "Kaggle micro-courses",
+                "text": "Game AI and Reinforcement Learning, Intermediate Machine Learning, Introduction to Deep Learning, Feature Engineering, Time Series, Pandas, Computer Vision, Machine Learning Explainability, Intro to SQL and Advanced SQL."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "awards",
+      "menu": "Awards",
+      "place": "The ballroom",
+      "heading": {
+        "title": "Awards and stages",
+        "text": "A few evenings worth dressing up for."
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "Winner, Bosch Tech Summit",
+          "logo": "bosch.svg",
+          "note": "October 2025",
+          "text": "For RODO AI, an AI agent supporting ROS-based development."
+        },
+        {
+          "side": "left",
+          "title": "Best Commercial Value Product",
+          "logo": "ice.png",
+          "note": "ICE Bootcamp, August 2025",
+          "text": "A prototype app supporting the day-to-day life of adults with ADHD."
+        },
+        {
+          "side": "right",
+          "title": "Gavelier of the Year",
+          "logo": "gavel.png",
+          "note": "March 2025",
+          "text": "For contributions to the Gavel Club of University of Moratuwa.",
+          "book": {
+            "title": "Medals and microphones",
+            "pages": [
+              {
+                "photo": "medal.svg",
+                "caption": "Gavelier of the Year, March 2025"
+              },
+              {
+                "title": "On the podium",
+                "text": [
+                  "**Oratio 2024.** Second runner-up, Impromptu Speaking, senior category.",
+                  "**Media Awards.** Finalist, English Announcing, university category.",
+                  "**SpeechMaster 2024.** Reserve finalist."
+                ]
+              },
+              {
+                "title": "Semi-finals",
+                "text": "Speech Olympiad XVI and XIX, Best Speaker 2024, Enliven 2025 and SpeechMaster 2025."
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "Most Outstanding Student",
+          "logo": "lyceum.png",
+          "note": "Lyceum International School, November 2022"
+        },
+        {
+          "side": "right",
+          "title": "On stage and behind it",
+          "logo": "mic.svg",
+          "text": "Host of MERCon, SLRC and Spark Challenge. Co-chair of Speech Olympiad XVII and Mathematics Day.",
+          "book": {
+            "title": "On stage and behind it",
+            "pages": [
+              {
+                "photo": "ballroom.jpg",
+                "caption": "The room before the guests arrive"
+              },
+              {
+                "title": "Host",
+                "text": [
+                  "MERCon 2023 and 2024",
+                  "SLRC 2024 and 2025",
+                  "Spark Challenge 2024",
+                  "Inauguration of the 23rd Batch, Engineering Faculty",
+                  "12th Installation, Rotaract Club of Alumni of UoM",
+                  "18th Installation, Gavel Club of UoM"
+                ]
+              },
+              {
+                "photo": "mic.svg",
+                "title": "Co-chair",
+                "text": "Speech Olympiad XVII, Rotakuppiya, Mathematics Day and the Mora Maths orientation."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "menu": "Contact",
+      "place": "The terrace",
+      "heading": {
+        "title": "Stay a while. Say hello."
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "Write to me",
+          "text": "Have a vision problem, a research idea, or an event that needs a host? I’d love to hear about it.",
+          "button": {
+            "label": "sasindipeiris2@gmail.com",
+            "url": "mailto:sasindipeiris2@gmail.com"
+          }
+        },
+        {
+          "side": "right",
+          "title": "Socials",
+          "links": [
+            {
+              "label": "LinkedIn",
+              "url": "https://www.linkedin.com/in/sasindi-peiris-5a8196294/"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/sasindipeiris"
+            },
+            {
+              "label": "Download CV",
+              "url": "/Sasindi-Peiris-CV.pdf"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

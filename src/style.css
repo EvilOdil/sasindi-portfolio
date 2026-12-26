@@ -1,0 +1,191 @@
+@import '@fontsource/im-fell-french-canon/400.css';
+@import '@fontsource/im-fell-french-canon/400-italic.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/500.css';
+@import '@fontsource/alegreya-sans/700.css';
+@import '@fontsource/monsieur-la-doulaise/400.css';
+
+:root {
+  --blue: #12233f; --candle: #ffe9bf; --gilt: #e2b45c; --gold: #fbdc9a; --gilt-lo: #8a5f22; --rose: #b81c36; --rose-hi: #d53350; --mist: #d3dcee; --ink: #3b2513;
+  --tint: rgb(24 28 56 / .58); --edge: 22px; --bar: 64px;
+  --fell: 'IM Fell French Canon', Georgia, serif; --sans: 'Alegreya Sans', 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--blue); color: var(--candle); font: 400 1.0625rem/1.45 var(--sans) }
+body { overflow-x: hidden }
+a { color: inherit } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+ul { list-style: none; padding: 0 } dd { margin: 0 }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px }
+section:focus { outline: none }
+svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none } svg .solid { fill: currentColor; stroke: none }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y }
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgb(10 16 36 / .42)) }
+
+/* ---- the one material: candle-lit glass. Menu bar, cards, signposts and dock are all cut from it. */
+.glass {
+  position: relative; border-radius: 26px; color: var(--candle);
+  background: linear-gradient(160deg, rgb(255 246 224 / .17), rgb(255 255 255 / .03) 42%, rgb(255 214 140 / .06)), var(--tint);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(.74); backdrop-filter: blur(16px) saturate(1.7) brightness(.74);
+  box-shadow: 0 14px 38px rgb(8 12 34 / .34), inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 22px rgb(255 240 210 / .07);
+}
+.glass::before {   /* the lit rim */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: linear-gradient(140deg, rgb(255 240 205 / .85), rgb(226 180 92 / .3) 28%, rgb(255 255 255 / .1) 55%, rgb(226 180 92 / .7));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --tint: rgb(22 34 66 / .93) } }
+@media (prefers-reduced-transparency: reduce) { :root { --tint: rgb(22 34 66 / .96) } }
+
+.btn { display: inline-block; padding: 11px 24px; border-radius: 99px; background: linear-gradient(var(--rose-hi), var(--rose)); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 4px 16px rgb(120 8 30 / .4), inset 0 1px 0 rgb(255 255 255 / .35), inset 0 0 0 1px rgb(255 217 138 / .5); transition: filter .15s }
+.btn:hover { filter: brightness(1.13) } .btn.small { padding: 7px 18px }
+.round { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgb(255 246 224 / .1); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .28); color: var(--candle); transition: background .15s }
+.round:hover { background: rgb(255 246 224 / .24); color: #fff }
+#music[aria-pressed=true] { background: var(--rose) }
+
+/* ---- menu bar */
+header.glass { position: fixed; z-index: 5; top: 16px; left: 50%; translate: -50%; width: min(1500px, 100% - 2 * var(--edge)); height: var(--bar); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 11px 0 22px; border-radius: 99px }
+.logo { font: 2.2rem/1.2 'Monsieur La Doulaise', cursive; text-decoration: none; padding: 0 .3em; justify-self: start }
+nav { position: relative; display: flex; align-self: stretch; align-items: center }
+nav a { padding: 9px 15px; text-decoration: none; font-weight: 500; color: var(--mist); border-radius: 99px; transition: color .15s } nav a svg { display: none }
+nav a:hover, nav a[aria-current] { color: #fff }
+nav::before { content: ''; position: absolute; left: 34px; right: 40px; bottom: 11px; height: 1px; background: linear-gradient(90deg, transparent, rgb(226 180 92 / .55) 6% 94%, transparent) }
+.petal { position: absolute; left: -6px; bottom: 5px; width: 12px; height: 12px } .petal::after { content: ''; position: absolute; inset: 0; background: var(--rose-hi); border-radius: 0 75% 50% 75%; rotate: 45deg; box-shadow: 0 0 0 1px var(--gilt), 0 0 12px 2px rgb(255 120 130 / .5) }
+.tools { justify-self: end; display: flex; gap: 8px; align-items: center }
+
+/* ---- venue cards */
+main section { position: fixed; z-index: 3; inset: calc(var(--bar) + 30px) 0 var(--edge); --colw: min(410px, 26vw); padding: 0 max(var(--edge), (100% - 1500px) / 2); display: flex; flex-direction: column; pointer-events: none; visibility: hidden; transition: visibility 0s .45s }
+main section:is(.near, .on) { visibility: visible; transition-delay: 0s }
+.col { display: flex; flex-direction: column; justify-content: safe center; gap: 14px; width: var(--colw); overflow: auto; scrollbar-width: none; margin: -30px; padding: 30px; box-sizing: content-box }
+.cols { flex: 1; min-height: 0; display: flex; justify-content: space-between }
+/* the heading holds its cards: a gilt rail leaves the plaque, turns down, and runs through each column like signs on a chain */
+.head { display: flex; align-items: center; margin-bottom: 24px; --rail: rgb(240 200 120 / .85) }
+.plaque { flex: none; max-width: 46%; padding: 12px 34px 14px; text-align: center; opacity: 0; translate: 0 -20px; transition: opacity .3s, translate .45s } .plaque p { color: #f1ece2 } .nth { display: none }
+.head > i { flex: 1; align-self: flex-end; height: 50%; min-height: 30px; margin-bottom: -26px; padding-bottom: 26px; box-sizing: content-box; border-top: 2px solid var(--rail); filter: drop-shadow(0 1px 3px rgb(10 12 34 / .7)); opacity: 0; transition: opacity .25s }
+.head > i:first-child { margin-left: calc(var(--colw) / 2); border-left: 2px solid var(--rail); border-top-left-radius: 26px } .head > i:last-child { margin-right: calc(var(--colw) / 2); border-right: 2px solid var(--rail); border-top-right-radius: 26px }
+:is(.near, .on) .plaque { opacity: 1; translate: 0 0 }
+/* the rail is drawn, not faded in: out along the top first, then down to the cards */
+.on .head > i { opacity: 1; transition: none; animation: draw-r .85s .1s both } .on .head > i:first-child { animation-name: draw-l }
+@keyframes draw-l { 0% { clip-path: inset(-5px 0 calc(100% - 8px) 100%); animation-timing-function: cubic-bezier(.5, 0, .7, .8) } 65% { clip-path: inset(-5px 0 calc(100% - 26px) -5px) } 100% { clip-path: inset(-5px 0 -5px -5px) } }
+@keyframes draw-r { 0% { clip-path: inset(-5px 100% calc(100% - 8px) 0); animation-timing-function: cubic-bezier(.5, 0, .7, .8) } 65% { clip-path: inset(-5px -5px calc(100% - 26px) 0) } 100% { clip-path: inset(-5px -5px -5px 0) } }
+.hung .col { justify-content: flex-start } .hung .card + .card::after { content: ''; position: absolute; left: calc(50% - 1px); top: -15px; height: 15px; width: 2px; margin: 0; background: rgb(240 200 120 / .85) }
+.card { padding: 20px 22px; flex: none; opacity: 0; translate: 0 -22px; transition: opacity .25s, translate .3s } .on .card, .plain .card { pointer-events: auto }
+.on .card { --d: calc(var(--i) * .19s); opacity: 1; translate: 0 0; transition: opacity .35s var(--d), translate .6s var(--d) cubic-bezier(.3, 1.5, .5, 1) } .on.hung .card { --d: calc(.8s + var(--i) * .19s) }
+.card > * + * { margin-top: 10px } .card p, .card dd { color: #f1ece2 }
+.top { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start }
+h1, h2, h3 { font-family: var(--fell); font-weight: 400; line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(1.9rem, min(2.7vw, 5vh), 2.55rem) } h2 { font-size: 2.05rem } h3 { font-size: 1.36rem }
+.card .hello { font: italic 1.2rem/1.3 var(--fell); color: var(--gold); margin-bottom: 8px } .card .note { color: var(--gold); font-weight: 500; line-height: 1.3; margin-top: 4px; text-wrap: pretty }
+.intro { display: flex; align-items: center; gap: 20px } .card .intro .hello { font-size: 1.75rem; line-height: 1.15; margin: 0; text-wrap: balance }
+.portrait { position: relative; flex: none; height: clamp(120px, 22vh, 184px); aspect-ratio: 4 / 5; border-radius: 50%; padding: 5px; background: conic-gradient(from 210deg, #8a5f22, #ffeebc 14%, #d9a648 30%, #7d5420 46%, #ffe9ae 62%, #c48f38 80%, #8a5f22); box-shadow: 0 8px 24px rgb(8 10 30 / .5), 0 0 26px rgb(255 206 110 / .32), inset 0 0 0 1px #fff3cf88 }
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 1.5px #5e3c12 }
+.card .btn { margin-top: 16px }
+dt { font-weight: 700 } dt span { font-weight: 500; color: var(--gold); margin-left: 6px } dl > div + div { margin-top: 10px }
+.member { display: grid; grid-template-columns: auto 1fr; column-gap: 13px; line-height: 1.25 } .member .crest { grid-row: span 2; width: 42px; height: 42px; padding: 5px } .member dt { align-self: end } .card .member dd { color: var(--gold) }
+.tags { display: flex; flex-wrap: wrap; gap: 7px } .tags li { padding: 3px 12px; border-radius: 99px; background: rgb(255 246 224 / .12); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .22); font-weight: 500 }
+.tags li { display: flex; align-items: center; gap: 7px } .tags i { width: 16px; height: 16px; background: var(--gold); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat } .tags img { height: 20px; width: 20px; object-fit: contain; padding: 1.5px; border-radius: 6px; background: #fbf4e2 }
+.crest { flex: none; width: 56px; height: 58px; padding: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fffdf6, #f3e4c1); box-shadow: 0 0 0 1.5px var(--gilt), 0 3px 12px rgb(8 10 30 / .4) } .crest img { display: block; width: 100%; height: 100%; object-fit: contain } .crest img[src$=".svg"] { padding: 6px } .crest + div { flex: 1; align-self: center }
+.card .links:has(.marked) { flex-wrap: nowrap; gap: 8px; margin-top: 14px } .card .marked { flex: 1 } .card .marked a { display: flex; flex-direction: column; gap: 7px; font-weight: 500 } .card .marked a svg { width: 52px; height: 52px; padding: 13px; border-radius: 50%; background: rgb(255 246 224 / .12); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .32); transition: background .15s } .card .marked a:hover svg { background: var(--rose) } .card .marked a span { text-decoration: none; white-space: nowrap }
+/* one card on each side: make them the same height */
+@media (min-width: 901px) { .hung .cols:not(:has(.card + .card)) { flex: none } .hung .cols:not(:has(.card + .card)) .card { flex: 1 0 auto } }
+.card .links { display: flex; flex-wrap: wrap; gap: 6px 20px }
+.tome { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; margin: -3px -6px -16px 0; border-radius: 50%; color: #4a2508; background: radial-gradient(circle at 34% 26%, #fff3cf, #e9ba5d 62%, #b98230); box-shadow: 0 0 20px rgb(255 196 92 / .5), inset 0 1px 1px #fff; transition: scale .2s, box-shadow .2s } .tome svg { width: 25px; height: 25px }
+.tome:hover { scale: 1.09; box-shadow: 0 0 30px rgb(255 206 110 / .9), inset 0 1px 1px #fff } .tome:focus-visible { border-radius: 50% }
+
+/* ---- dock: where she is, and the way out */
+#dock { position: fixed; z-index: 4; bottom: var(--edge); left: 50%; translate: -50%; height: var(--bar); display: flex; align-items: center; gap: 16px; padding: 0 11px; border-radius: 99px }
+#onward { text-align: left; padding: 0 0 0 18px; min-width: 176px; line-height: 1.2 } #onward:focus-visible { border-radius: 99px }
+#onward b { display: block; font: 400 1.18rem/1.15 var(--fell) } #onward small { font-size: .95rem; color: var(--mist) } #onward:hover small { color: #fff }
+#links { display: flex; gap: 8px }
+
+/* ---- signposts over the village */
+#pins button { position: fixed; z-index: 1; left: 0; top: 0; padding: 0 0 24px; text-align: left; transition: opacity .3s; will-change: transform }
+#pins .glass { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; padding: 7px 17px 8px 13px; border-radius: 18px; line-height: 1.15; white-space: nowrap }
+#pins .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(52 46 72 / .74) }   /* six more live blurs cost frames and nobody can tell */
+#pins svg { grid-row: span 2; width: 25px; height: 25px; color: var(--gilt) } #pins b { font: 400 1.14rem/1.1 var(--fell) } #pins small { font-size: .92rem; color: var(--mist) }
+#pins button::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 1px; height: 20px; background: var(--gilt); box-shadow: 0 0 6px var(--gilt) }
+#pins button:hover .glass { background-color: rgb(120 24 48 / .55) }
+
+/* ---- the storybook */
+main, header, #dock, #pins { transition: opacity .35s } .reading:not(.plain) :is(main, header, #dock, #pins) { opacity: 0; pointer-events: none }
+#reader { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: var(--candle); overflow: hidden; --ph: min(66vh, 680px, (100vw - 190px) * .66); --pw: calc(var(--ph) * .75) }
+#reader::backdrop { background: linear-gradient(transparent 20%, rgb(8 10 28 / .62) 75%) } .plain #reader::backdrop { background: rgb(8 14 30 / .8) }
+.stage { position: absolute; left: 0; right: 0; bottom: 52px; display: grid; place-items: center; perspective: 2100px; perspective-origin: 50% 20% }
+.fly { transform-style: preserve-3d } .book { position: relative; width: calc(var(--pw) * 2); height: var(--ph); transform-style: preserve-3d; transform: rotateX(7deg); transition: transform .8s cubic-bezier(.4, 0, .2, 1); font-size: max(15.5px, var(--ph) * .0335); touch-action: none; user-select: none; -webkit-user-select: none }
+.book.shut { transform: rotateX(7deg) translateX(-25%) }
+.board, .leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100% }
+.leaf { transform-origin: 0 50%; transform-style: preserve-3d; transform: translateZ(calc(var(--z) * .7px)); transition: transform .85s cubic-bezier(.45, .05, .25, 1) } .leaf.turned { transform: translateZ(calc(var(--t) * .7px)) rotateY(-180deg) }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: var(--ink); overflow: hidden } .back { transform: rotateY(180deg) }
+/* old paper: stained at the edges, darker into the fold */
+.face { --fold: 90deg; border-radius: 0 7px 7px 0 } .face, .ex { background: linear-gradient(var(--fold), rgb(70 38 10 / .5), rgb(90 54 18 / .14) 7%, transparent 17% 93%, rgb(120 76 26 / .22)), radial-gradient(120% 90% at 50% 45%, transparent 52%, rgb(140 88 32 / .4)), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' preserveAspectRatio='none'><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.014 .02' numOctaves='6'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .27 0 0 0 0 .08 0 0 0 .7 -.24'/></filter><rect width='300' height='400' filter='url(%23n)'/></svg>") 0 0 / 100% 100%, #f0dfb8 }
+.back { --fold: 270deg; border-radius: 7px 0 0 7px }
+.face::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--fold), rgb(40 20 6 / .55), transparent 70%); opacity: 0; transition: opacity .42s } .leaf.turned .front::after, .leaf:not(.turned) .back::after { opacity: 1 }
+/* leather, a little larger than the pages */
+.board, .leaf.first > .face { inset: -9px -10px -9px 0; border-radius: 4px 11px 11px 4px }
+.leaf.first > .back { inset: -9px -10px -9px 0; border-radius: 11px 4px 4px 11px; background: #5d1420 } .leaf.first .ex { inset: 9px 0 9px 10px; border-radius: 7px 0 0 7px }
+.board { width: auto; height: auto; left: 50%; right: -10px } .board, .cover { background: linear-gradient(90deg, rgb(0 0 0 / .5), transparent 5%, rgb(0 0 0 / .28) 8%, transparent 11%), radial-gradient(90% 70% at 40% 25%, rgb(255 170 120 / .26), transparent 70%), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='l'><feTurbulence type='turbulence' baseFrequency='.09' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .01 0 0 0 0 .02 0 0 0 1.5 -.2'/></filter><rect width='260' height='260' filter='url(%23l)'/></svg>"), #7d1a2b }
+.board { box-shadow: 0 30px 60px rgb(4 4 18 / .6) }
+.cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 15% 15% 15% 19%; text-align: center }
+.cover h2 { font-size: 2.35em; color: #f3cf7e; text-shadow: 0 1px 0 #4a0a12, 0 -1px 0 #fff3cf55, 0 0 14px rgb(255 190 90 / .35) }
+.gilt { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #e2b45c; stroke-width: 1.4; filter: drop-shadow(0 1px 0 #43070f) } .cover > .gilt:not(.rose):not(:first-child) { width: 24%; height: auto; fill: #e2b45c; stroke: none; inset: auto; }
+.cover > .c1 { left: 6% !important; top: 4.5% !important } .cover > .c2 { right: 5% !important; top: 4.5% !important; transform: scaleX(-1) } .cover > .c3 { left: 6% !important; bottom: 4.5% !important; transform: scaleY(-1) } .cover > .c4 { right: 5% !important; bottom: 4.5% !important; transform: scale(-1) }
+.rose { position: static; width: 7.4em; height: 7.4em; stroke-width: 1.5 }
+.sheet { position: absolute; inset: 0; padding: 8% 9% 11%; display: flex; flex-direction: column; justify-content: safe center; gap: .62em; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a77a3c transparent; line-height: 1.45 }
+.sheet h3 { font-size: 1.62em; color: #6d1322 } .sheet p { font-family: var(--fell); font-size: 1.1em }
+.sheet h3 + p::first-letter { font-size: 3.05em; line-height: .78; float: left; padding: .07em .09em 0 0; color: #a01c33 } .sheet p:not(:last-child) { margin-bottom: 0 }
+.sheet a { color: #7b1527; text-underline-offset: 3px } .sheet a:hover { color: #c0243f } .sheet .links li { padding: .34em 0 .34em 1.3em; position: relative } .sheet .links li::before { content: ''; position: absolute; left: .1em; top: .82em; width: .55em; height: .55em; background: #a01c33; border-radius: 0 75% 50% 75%; rotate: 45deg }
+.sheet .links .marked { padding-left: 0 } .sheet .links .marked::before { display: none } .marked a { display: inline-flex; align-items: center; gap: .5em; text-decoration: none } .marked a span { text-decoration: underline; text-underline-offset: 3px } .sheet .marked svg { width: 1.7em; height: 1.7em }
+.folio { position: absolute; bottom: 3.2%; left: 0; right: 0; text-align: center; font: italic 1em var(--fell); color: #7a5427 }
+figure { display: flex; flex-direction: column; align-items: center; gap: .6em; min-height: 0 }
+/* a photo tipped in with four paper corners */
+.mount { position: relative; display: block; padding: .5em; background: #fbf3dc; box-shadow: 0 2px 8px rgb(60 30 5 / .42), 0 0 0 1px rgb(120 78 30 / .4); rotate: -.7deg } .back .mount { rotate: .8deg }
+.mount::before, .mount::after { content: ''; position: absolute; z-index: 1; width: 1.9em; height: 1.9em; background: #7d5226 } .mount::before { left: -.3em; top: -.3em; clip-path: polygon(0 0, 100% 0, 0 100%) } .mount::after { right: -.3em; bottom: -.3em; clip-path: polygon(100% 0, 100% 100%, 0 100%) }
+.mount img { display: block; max-width: 100%; max-height: calc(var(--ph) * .46); filter: sepia(.14) } .plate .mount img { max-height: calc(var(--ph) * .72) } .mount .rose, .ex .rose { stroke: #a5752f; filter: none; align-self: center }
+figcaption { font: italic 1.12em/1.3 var(--fell); text-align: center }
+.ex { align-items: center; text-align: center } .ex p { font-style: italic }
+#reader > .round { position: absolute; width: 50px; height: 50px; background: rgb(26 30 60 / .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgb(255 226 170 / .6); transition: opacity .3s, background .15s } #reader > .round:hover { background: rgb(120 24 48 / .75) } #reader > .round:disabled { opacity: .3; cursor: default } #reader:not(.open) > .round { opacity: 0 }
+.prev, .next { bottom: calc(52px + var(--ph) / 2 - 25px) } .prev { right: calc(50% + var(--pw) + 28px) } .next { left: calc(50% + var(--pw) + 28px) } .shutbtn { left: calc(50% + var(--pw) + 28px); bottom: calc(52px + var(--ph) - 42px) }
+.count { position: absolute; bottom: 13px; left: 0; right: 0; text-align: center; font: 1.1rem var(--fell); text-shadow: 0 1px 6px #000 }
+
+#loader { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 16px; background: radial-gradient(circle at 50% 42%, #24406f, var(--blue) 60%); transition: opacity .8s, visibility .8s } body:not(.loading) #loader { opacity: 0; visibility: hidden }
+#loader p { font: italic 1.5rem var(--fell) }
+#loader svg { width: min(560px, 94vw); height: auto; overflow: visible; stroke: none; --p: 0 }
+/* she flies the arc as the village loads (--p, set in main.js), leaving a trail of gold */
+.way, .trail { fill: none; stroke: rgb(255 233 191 / .2); stroke-width: 1.5; stroke-dasharray: .1 7 } .trail { stroke: #ffe3a0; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset .6s ease-out; filter: drop-shadow(0 0 5px #ffc65c) } .trail.wide { stroke-width: 9; opacity: .16 }
+.flyer { offset-path: path('M60 196Q240 70 420 196'); offset-rotate: 0deg; offset-distance: calc(var(--p) * 100%); transition: offset-distance .6s ease-out }
+.hover { animation: hover 2.6s ease-in-out infinite alternate } .wing { transform-origin: 0 0; animation: flutter .34s ease-in-out infinite alternate } .wings path { fill: url(#gauze); stroke: #fff; stroke-opacity: .85; stroke-width: 1 } .wings .vein { fill: none; stroke-width: .6; stroke-opacity: .6 }
+.tw { fill: #fff0c2; transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s var(--d) ease-in-out infinite alternate } .wand { filter: drop-shadow(0 0 5px #ffd777); animation-duration: .7s } .dust { fill: #ffe3a0; opacity: 0; animation: dust 2.4s var(--d) linear infinite }
+@keyframes hover { from { transform: translateY(-5px) rotate(-3deg) } to { transform: translateY(5px) rotate(4deg) } } @keyframes flutter { from { transform: scaleX(1) } to { transform: scaleX(.62) skewY(-7deg) } }
+@keyframes twinkle { from { opacity: .25; transform: scale(.55) } to { opacity: 1; transform: scale(1) } } @keyframes dust { 0% { opacity: 0; transform: none } 15% { opacity: 1 } 100% { opacity: 0; transform: translate(var(--x), 62px) } }
+body:not(.loading) #loader * { animation-play-state: paused }
+
+/* plain reading mode, also the fallback without WebGL */
+.plain { background: linear-gradient(#2c4474, #1a2547 70vh) fixed } .plain :is(#world, #vignette, #pins, #onward, #spacer, #loader, #music, .petal) { display: none }
+.plain main { max-width: 1000px; margin: 0 auto; padding: 120px 20px 130px }
+.plain main section, .plain main section.on { transition: none } .plain main section { position: static; visibility: visible; pointer-events: auto; padding: 0; margin-bottom: 64px; scroll-margin-top: 110px; --colw: 50% } .plain .cols { gap: 18px; align-items: flex-start } .plain .plaque { opacity: 1; translate: none } .plain .head > i { opacity: 1; animation: none } .plain .col { flex: 1; width: auto; margin: 0; padding: 0; overflow: visible } .plain .card { opacity: 1; translate: none; transition: none }
+
+@media (max-width: 1180px) { .intro { gap: 14px } .portrait { height: 122px; padding: 4px } .card .intro .hello { font-size: 1.45rem } }
+@media (min-width: 901px) and (max-width: 1180px) { .top { gap: 10px } .crest { width: 42px; height: 42px; padding: 4px } .crest img[src$=".svg"] { padding: 4px } .tome { width: 40px; height: 40px } .card { padding: 14px 15px } .card h3 { font-size: 1.16rem } .card .note { font-size: .95rem } nav a { padding: 9px 9px } .logo { font-size: 1.8rem } #talk { display: none } header.glass { padding-left: 10px } }
+@media (min-width: 901px) and (max-height: 760px) { .card { padding: 14px 18px } .card > * + * { margin-top: 6px } html { font-size: 15px } h2 { font-size: 1.85rem } }
+@media (max-width: 900px) {
+  :root { --edge: 12px; --bar: 56px }
+  header.glass { top: 10px; grid-template-columns: 1fr auto } header #talk, #dock, #pins { display: none }
+  /* the menu becomes a tab bar; the header's glass moves to a pseudo-element, or it would trap the fixed menu inside itself */
+  header.glass { left: var(--edge); translate: none; padding-left: 12px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none }
+  header::after, nav { background: linear-gradient(160deg, rgb(255 246 224 / .17), rgb(255 255 255 / .03) 42%), var(--tint); -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(.74); backdrop-filter: blur(16px) saturate(1.7) brightness(.74); border-radius: 99px; box-shadow: 0 10px 30px rgb(8 12 34 / .34), inset 0 0 0 1px rgb(255 226 170 / .4) }
+  header::after { content: ''; position: absolute; inset: 0; z-index: -1 }
+  nav { position: fixed; left: var(--edge); right: var(--edge); bottom: calc(10px + env(safe-area-inset-bottom)); height: 58px; padding: 0 7px; justify-content: space-between } nav::before, .petal { display: none }
+  nav a { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 36px; height: 44px; padding: 0 } nav a svg { display: block; width: 24px; height: 24px }
+  nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } nav a[aria-current] { flex: none; padding: 0 12px 0 10px; background: linear-gradient(var(--rose-hi), var(--rose)); box-shadow: inset 0 0 0 1px rgb(255 217 138 / .5) } nav a[aria-current] span { position: static; width: auto; height: auto; clip-path: none }
+  /* cards sit in the middle of the screen; swipe sideways between them */
+  main section { inset: 0; padding: 0; --cw: min(84vw, 400px) }
+  .cols { padding: 0 calc((100% - var(--cw)) / 2); align-items: center; justify-content: flex-start; gap: 12px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain } .on .cols { pointer-events: auto }
+  .head { position: absolute; z-index: 1; top: 76px; left: 0; right: 0; margin: 0; justify-content: center } .head > i, .plaque p, .hung .card + .card::after { display: none }
+  .plaque { max-width: none; padding: 6px 20px 8px; display: flex; align-items: baseline; gap: 12px } .plaque h2 { font-size: 1.4rem } .nth { display: block; font-size: 1rem; color: var(--gold) }
+  .col { display: contents } .card { width: var(--cw); max-height: 56svh; overflow: auto; scroll-snap-align: center; }
+  .plain main { padding-top: 90px } .plain .cols { display: grid; padding: 0; overflow: visible; --cw: 100%; justify-items: stretch } .plain .head { position: static } .plain .nth { display: none } .plain .col .card { max-height: none; width: auto; translate: none }
+  #reader { --ph: min(62svh, 118vw); --pw: calc(var(--ph) * .72) } .book { width: var(--pw) } .book.shut { transform: rotateX(7deg) } .board, .leaf { left: 0; width: 100% } .board { left: 0 } .stage { bottom: 82px }
+  .prev, .next, .shutbtn { bottom: 18px } .prev { right: auto; left: 20px } .next { left: 84px } .shutbtn { left: auto; right: 20px } .count { bottom: 30px }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important } }

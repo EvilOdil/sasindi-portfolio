@@ -1,0 +1,24 @@
+{
+  "name": "sasindi-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "password": "node server.mjs password",
+    "test": "node tests/content.mjs && node tests/admin.mjs && node tests/physics.mjs && node tests/walk.mjs", "world": "blender/build.sh"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/im-fell-french-canon": "^6.0.0",
+    "@fontsource/monsieur-la-doulaise": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+private
+__pycache__
+# kept off GitHub: other people's photos, and a CV with a personal phone number
+sasindi portfolio
+public/Sasindi-Peiris-CV.pdf

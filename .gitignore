@@ -3,6 +3,5 @@ dist
 build
 private
 __pycache__
-# kept off GitHub: other people's photos, and a CV with a personal phone number
+# kept off GitHub: other people's photos
 sasindi portfolio
-public/Sasindi-Peiris-CV.pdf

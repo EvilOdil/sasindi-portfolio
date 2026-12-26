@@ -1,5 +1,5 @@
 import { site, venues } from './content.js'
-import { icon, books, cardHTML, headHTML, esc } from './cards.js'
+import { icon, books, cardHTML, headHTML, esc, where } from './cards.js'
 import { openBook, reading } from './book.js'
 import { toggleMusic } from './music.js'
 
@@ -13,7 +13,7 @@ const $ = (s, r = document) => r.querySelector(s), body = document.body
 $('.logo').textContent = site.name; $('#talk').textContent = site.talk.label; $('#talk').href = site.talk.url
 $('nav').innerHTML = stops.map(s => `<a href="#${s.id}">${icon(s.id)}<span>${esc(s.menu)}</span></a>`).join('') + '<i class="petal" aria-hidden="true"></i>'
 $('#links').innerHTML = [['github', 'GitHub', site.github], ['linkedin', 'LinkedIn', site.linkedin], ['mail', 'Email', site.email && 'mailto:' + site.email], ['cv', 'Download CV', site.cv]]
-  .filter(l => l[2]).map(([i, t, u]) => `<a class="round" href="${esc(u)}" ${u.startsWith('mailto') ? '' : 'target="_blank" rel="noopener"'} aria-label="${t}" title="${t}">${icon(i)}</a>`).join('')
+  .filter(l => l[2]).map(([i, t, u]) => `<a class="round" href="${esc(u)}" ${where(u)} aria-label="${t}" title="${t}">${icon(i)}</a>`).join('')
 $('#sections').innerHTML = stops.map(s => `<section id="${s.id}" tabindex="-1" aria-label="${esc(s.menu)}"${s.heading ? ' class="hung"' : ''}>${headHTML(s.heading)}<div class="cols">${['left', 'right'].map(side => `<div class="col ${side}">${s.cards.map((c, i) => (c.side === 'right' ? 'right' : 'left') === side ? cardHTML(c, i, s) : '').join('')}</div>`).join('')}</div></section>`).join('')
 const sections = stops.map(s => $('#' + s.id)), links = [...document.querySelectorAll('nav a')]
 let world = null

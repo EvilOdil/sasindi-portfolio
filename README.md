@@ -9,8 +9,6 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The CV is not in this repository. Put it at `public/Sasindi-Peiris-CV.pdf`, or the "Download CV" links will not work.
-
 ## Change the words and pictures
 
 Everything you read is in `public/content.json`. Edit it by hand (`src/content.js` explains the fields) or on a laptop at `/admin`:

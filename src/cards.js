@@ -18,7 +18,9 @@ export const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const words = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => a({ label: t, url: u }, '', true))
-const a = (l, cls = '', done, mark) => `<a ${cls && `class="${cls}"`} href="${done ? l.url : esc(l.url)}" ${/^(#|mailto:|tel:)/.test(l.url) ? '' : 'target="_blank" rel="noopener"'}>${mark ? icon(mark) : ''}<span>${done ? l.label : esc(l.label)}</span></a>`
+// our own PDFs download, other sites open beside this one
+export const where = u => /^(#|mailto:|tel:)/.test(u) ? '' : /^\/.*\.pdf$/i.test(u) ? 'download' : 'target="_blank" rel="noopener"'
+const a = (l, cls = '', done, mark) => `<a ${cls && `class="${cls}"`} href="${done ? l.url : esc(l.url)}" ${where(l.url)}>${mark ? icon(mark) : ''}<span>${done ? l.label : esc(l.label)}</span></a>`
 const paras = t => [t || []].flat().map(p => `<p>${words(p)}</p>`).join('')
 const markFor = u => /^https:\/\/github\.com\//.test(u) ? 'github' : /linkedin\.com\//.test(u) ? 'linkedin' : /^mailto:/.test(u) ? 'mail' : /\.pdf$/i.test(u) ? 'cv' : ''
 const linkList = l => l ? `<ul class="links">${l.map(x => { const m = markFor(x.url); return `<li${m ? ' class="marked"' : ''}>${a(x, '', false, m)}</li>` }).join('')}</ul>` : ''

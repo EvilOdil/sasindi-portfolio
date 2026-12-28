@@ -61,18 +61,31 @@ main section:is(.near, .on) { visibility: visible; transition-delay: 0s }
 .cols { flex: 1; min-height: 0; display: flex; justify-content: space-between }
 /* the heading holds its cards: a gilt rail leaves the plaque, turns down, and runs through each column like signs on a chain */
 .head { display: flex; align-items: center; margin-bottom: 24px; --rail: rgb(240 200 120 / .85) }
-.plaque { flex: none; max-width: 46%; padding: 12px 34px 14px; text-align: center; opacity: 0; translate: 0 -20px; transition: opacity .3s, translate .45s } .plaque p { color: #f1ece2 } .nth { display: none }
+.plaque { flex: none; max-width: 46%; padding: 12px 34px 14px; text-align: center; opacity: 0; translate: 0 -20px; transition: opacity .3s, translate .45s } .plaque p { color: inherit } .nth { display: none }
 .head > i { flex: 1; align-self: flex-end; height: 50%; min-height: 30px; margin-bottom: -26px; padding-bottom: 26px; box-sizing: content-box; border-top: 2px solid var(--rail); filter: drop-shadow(0 1px 3px rgb(10 12 34 / .7)); opacity: 0; transition: opacity .25s }
 .head > i:first-child { margin-left: calc(var(--colw) / 2); border-left: 2px solid var(--rail); border-top-left-radius: 26px } .head > i:last-child { margin-right: calc(var(--colw) / 2); border-right: 2px solid var(--rail); border-top-right-radius: 26px }
 :is(.near, .on) .plaque { opacity: 1; translate: 0 0 }
 /* the rail is drawn, not faded in: out along the top first, then down to the cards */
 .on .head > i { opacity: 1; transition: none; animation: draw-r .85s .1s both } .on .head > i:first-child { animation-name: draw-l }
+.hung:has(.col.left:empty) .head > i:first-child, .hung:has(.col.right:empty) .head > i:last-child { visibility: hidden }   /* no rail to an empty side */
 @keyframes draw-l { 0% { clip-path: inset(-5px 0 calc(100% - 8px) 100%); animation-timing-function: cubic-bezier(.5, 0, .7, .8) } 65% { clip-path: inset(-5px 0 calc(100% - 26px) -5px) } 100% { clip-path: inset(-5px 0 -5px -5px) } }
 @keyframes draw-r { 0% { clip-path: inset(-5px 100% calc(100% - 8px) 0); animation-timing-function: cubic-bezier(.5, 0, .7, .8) } 65% { clip-path: inset(-5px -5px calc(100% - 26px) 0) } 100% { clip-path: inset(-5px -5px -5px 0) } }
 .hung .col { justify-content: flex-start } .hung .card + .card::after { content: ''; position: absolute; left: calc(50% - 1px); top: -15px; height: 15px; width: 2px; margin: 0; background: rgb(240 200 120 / .85) }
 .card { padding: 20px 22px; flex: none; opacity: 0; translate: 0 -22px; transition: opacity .25s, translate .3s } .on .card, .plain .card { pointer-events: auto }
+/* a page out of a storybook: warm paper, browned at the edges, brown ink and crimson titles. The light-on-dark colours turn into inks inside it. */
+.card, .plaque { --candle: var(--ink); --gold: #85491a; --mist: #5d432a; border-radius: 9px; -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(120% 120% at 50% 45%, transparent 55%, rgb(150 98 40 / .34)), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' preserveAspectRatio='none'><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.008 .011' numOctaves='6'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .32 0 0 0 0 .12 0 0 0 .42 -.15'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>") 0 0 / 100% 100%, #f3e6c6; box-shadow: 0 12px 30px rgb(8 10 28 / .42), inset 0 0 0 1px rgb(120 78 30 / .28) }
+.card::before, .plaque::before { display: none } .card :is(h1, h3), .plaque h2 { color: #7a1528 }
 .on .card { --d: calc(var(--i) * .19s); opacity: 1; translate: 0 0; transition: opacity .35s var(--d), translate .6s var(--d) cubic-bezier(.3, 1.5, .5, 1) } .on.hung .card { --d: calc(.8s + var(--i) * .19s) }
-.card > * + * { margin-top: 10px } .card p, .card dd { color: #f1ece2 }
+/* education: school on the left, university on the right, each list as points */
+#about .head > i { display: none } #about .head { justify-content: center }
+#about dl > div { position: relative; padding-left: 20px; line-height: 1.35 } #about dl > div + div { margin-top: 7px }
+#about dl > div::before { content: ''; position: absolute; left: 2px; top: .4em; width: 8px; height: 8px; background: #a01c33; clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%) }
+#about dt, #about dd { display: inline } #about dt { font-weight: 400 } #about dt span, #about .card .note { color: inherit; font-size: inherit; font-weight: 400; line-height: 1.35 } #about dt span { margin-left: 0; display: block } #about dt:has(+ dd:not(:empty))::after { content: ': ' }
+.sub { display: grid; gap: 2px; margin-top: 5px; padding-left: 12px; border-left: 2px solid rgb(120 78 30 / .35) } #about dd.sub { display: grid } .sub b { font-weight: 400 }
+#about dl > .member { display: flex; align-items: center; gap: 10px; padding-left: 0 } #about .member::before { display: none } #about .member .crest { width: 34px; height: 34px; padding: 4px } #about .member dt { align-self: center }
+/* school glides in first, university follows */
+@media (min-width: 901px) { main #about { --colw: min(440px, 31vw) } .plain main #about { --colw: 50% } body:not(.plain) #about.on .card { --d: .35s; transition: opacity .7s var(--d) ease-out, translate .8s var(--d) cubic-bezier(.2, .7, .3, 1) } body:not(.plain) #about.on .right .card { --d: 1s } }
+.card > * + * { margin-top: 10px } .card p, .card dd { color: inherit }
 .top { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start }
 h1, h2, h3 { font-family: var(--fell); font-weight: 400; line-height: 1.1; text-wrap: balance }
 h1 { font-size: clamp(1.9rem, min(2.7vw, 5vh), 2.55rem) } h2 { font-size: 2.05rem } h3 { font-size: 1.36rem }
@@ -83,10 +96,10 @@ h1 { font-size: clamp(1.9rem, min(2.7vw, 5vh), 2.55rem) } h2 { font-size: 2.05re
 .card .btn { margin-top: 16px }
 dt { font-weight: 700 } dt span { font-weight: 500; color: var(--gold); margin-left: 6px } dl > div + div { margin-top: 10px }
 .member { display: grid; grid-template-columns: auto 1fr; column-gap: 13px; line-height: 1.25 } .member .crest { grid-row: span 2; width: 42px; height: 42px; padding: 5px } .member dt { align-self: end } .card .member dd { color: var(--gold) }
-.tags { display: flex; flex-wrap: wrap; gap: 7px } .tags li { padding: 3px 12px; border-radius: 99px; background: rgb(255 246 224 / .12); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .22); font-weight: 500 }
+.tags { display: flex; flex-wrap: wrap; gap: 7px } .tags li { padding: 3px 12px; border-radius: 99px; background: rgb(255 252 240 / .6); box-shadow: inset 0 0 0 1px rgb(120 78 30 / .3); font-weight: 500 }
 .tags li { display: flex; align-items: center; gap: 7px } .tags i { width: 16px; height: 16px; background: var(--gold); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat } .tags img { height: 20px; width: 20px; object-fit: contain; padding: 1.5px; border-radius: 6px; background: #fbf4e2 }
 .crest { flex: none; width: 56px; height: 58px; padding: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fffdf6, #f3e4c1); box-shadow: 0 0 0 1.5px var(--gilt), 0 3px 12px rgb(8 10 30 / .4) } .crest img { display: block; width: 100%; height: 100%; object-fit: contain } .crest img[src$=".svg"] { padding: 6px } .crest + div { flex: 1; align-self: center }
-.card .links:has(.marked) { flex-wrap: nowrap; gap: 8px; margin-top: 14px } .card .marked { flex: 1 } .card .marked a { display: flex; flex-direction: column; gap: 7px; font-weight: 500 } .card .marked a svg { width: 52px; height: 52px; padding: 13px; border-radius: 50%; background: rgb(255 246 224 / .12); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .32); transition: background .15s } .card .marked a:hover svg { background: var(--rose) } .card .marked a span { text-decoration: none; white-space: nowrap }
+.card .links:has(.marked) { flex-wrap: nowrap; gap: 8px; margin-top: 14px } .card .marked { flex: 1 } .card .marked a { display: flex; flex-direction: column; gap: 7px; font-weight: 500 } .card .marked a svg { width: 52px; height: 52px; padding: 13px; border-radius: 50%; background: rgb(255 252 240 / .6); box-shadow: inset 0 0 0 1px rgb(120 78 30 / .35); transition: background .15s } .card .marked a:hover svg { background: var(--rose); color: #fff } .card .marked a span { text-decoration: none; white-space: nowrap }
 /* one card on each side: make them the same height */
 @media (min-width: 901px) { .hung .cols:not(:has(.card + .card)) { flex: none } .hung .cols:not(:has(.card + .card)) .card { flex: 1 0 auto } }
 .card .links { display: flex; flex-wrap: wrap; gap: 6px 20px }
@@ -97,13 +110,14 @@ dt { font-weight: 700 } dt span { font-weight: 500; color: var(--gold); margin-l
 #dock { position: fixed; z-index: 4; bottom: var(--edge); left: 50%; translate: -50%; height: var(--bar); display: flex; align-items: center; gap: 16px; padding: 0 11px; border-radius: 99px }
 #onward { text-align: left; padding: 0 0 0 18px; min-width: 176px; line-height: 1.2 } #onward:focus-visible { border-radius: 99px }
 #onward b { display: block; font: 400 1.18rem/1.15 var(--fell) } #onward small { font-size: .95rem; color: var(--mist) } #onward:hover small { color: #fff }
+[data-stop=home] #onward { display: none }
 #links { display: flex; gap: 8px }
 
 /* ---- signposts over the village */
 #pins button { position: fixed; z-index: 1; left: 0; top: 0; padding: 0 0 24px; text-align: left; transition: opacity .3s; will-change: transform }
 #pins .glass { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; padding: 7px 17px 8px 13px; border-radius: 18px; line-height: 1.15; white-space: nowrap }
 #pins .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(52 46 72 / .74) }   /* six more live blurs cost frames and nobody can tell */
-#pins svg { grid-row: span 2; width: 25px; height: 25px; color: var(--gilt) } #pins b { font: 400 1.14rem/1.1 var(--fell) } #pins small { font-size: .92rem; color: var(--mist) }
+#pins svg { width: 25px; height: 25px; color: var(--gilt) } #pins b { font: 400 1.14rem/1.1 var(--fell) }
 #pins button::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 1px; height: 20px; background: var(--gilt); box-shadow: 0 0 6px var(--gilt) }
 #pins button:hover .glass { background-color: rgb(120 24 48 / .55) }
 
@@ -149,11 +163,14 @@ figcaption { font: italic 1.12em/1.3 var(--fell); text-align: center }
 .count { position: absolute; bottom: 13px; left: 0; right: 0; text-align: center; font: 1.1rem var(--fell); text-shadow: 0 1px 6px #000 }
 
 #loader { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 16px; background: radial-gradient(circle at 50% 42%, #24406f, var(--blue) 60%); transition: opacity .8s, visibility .8s } body:not(.loading) #loader { opacity: 0; visibility: hidden }
-#loader p { font: italic 1.5rem var(--fell) }
 #loader svg { width: min(560px, 94vw); height: auto; overflow: visible; stroke: none; --p: 0 }
-/* she flies the arc as the village loads (--p, set in main.js), leaving a trail of gold */
-.way, .trail { fill: none; stroke: rgb(255 233 191 / .2); stroke-width: 1.5; stroke-dasharray: .1 7 } .trail { stroke: #ffe3a0; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset .6s ease-out; filter: drop-shadow(0 0 5px #ffc65c) } .trail.wide { stroke-width: 9; opacity: .16 }
-.flyer { offset-path: path('M60 196Q240 70 420 196'); offset-rotate: 0deg; offset-distance: calc(var(--p) * 100%); transition: offset-distance .6s ease-out }
+/* she loops along the path as the village loads (--p, set in main.js), leaving a trail of gold */
+.way, .trail { fill: none; stroke: rgb(255 233 191 / .2); stroke-width: 1.5; stroke-dasharray: .1 7 } .trail { stroke: #ffe3a0; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset .12s linear; filter: drop-shadow(0 0 5px #ffc65c) } .trail.wide { stroke-width: 9; opacity: .16 }
+.flyer { offset-path: path('M60 196C74.2 193 88.3 188.7 101.5 183.4 114.7 178 126.9 171.5 137.3 164.2 147.8 157 156.4 149 162.9 140.8 169.4 132.6 173.7 124.2 175.8 116.2 177.9 108.3 177.8 100.7 175.9 94.1 174 87.5 170.4 81.8 165.8 77.5 161.2 73.2 155.6 70.3 150 68.8 144.4 67.2 138.8 67.2 134.2 68.5 129.6 69.8 126 72.5 124.1 76.1 122.2 79.7 122.1 84.3 124.2 89.2 126.3 94.2 130.6 99.6 137.1 104.8 143.6 110 152.2 115 162.7 119.2 173.1 123.5 185.3 127 198.5 129.4 211.7 131.7 225.8 133 240 133 254.2 133 268.3 131.7 281.5 129.4 294.7 127 306.9 123.5 317.3 119.2 327.8 115 336.4 110 342.9 104.8 349.4 99.6 353.7 94.2 355.8 89.2 357.9 84.3 357.8 79.7 355.9 76.1 354 72.5 350.4 69.8 345.8 68.5 341.2 67.2 335.6 67.2 330 68.8 324.4 70.3 318.8 73.2 314.2 77.5 309.6 81.8 306 87.5 304.1 94.1 302.2 100.7 302.1 108.3 304.2 116.2 306.3 124.2 310.6 132.6 317.1 140.8 323.6 149 332.2 157 342.7 164.2 353.1 171.5 365.3 178 378.5 183.4 391.7 188.7 405.8 193 420 196'); offset-rotate: 0deg; offset-distance: calc(var(--p) * 100%); transition: offset-distance .12s linear }
+/* then a spray of stars from the wand: up, out, and gently down */
+.spark { opacity: 0; animation: spray 1.1s var(--d) cubic-bezier(.15, .7, .4, 1) } .cast .wand { animation: flash .5s ease-out 2 alternate }
+@keyframes spray { 0% { opacity: 0; transform: scale(.2) } 12% { opacity: 1 } 60% { opacity: 1; transform: translate(var(--x), var(--y)) scale(var(--s)) rotate(90deg) } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.12), calc(var(--y) + 38px)) scale(.3) rotate(160deg) } }
+@keyframes flash { to { transform: scale(2.2) } }
 .hover { animation: hover 2.6s ease-in-out infinite alternate } .wing { transform-origin: 0 0; animation: flutter .34s ease-in-out infinite alternate } .wings path { fill: url(#gauze); stroke: #fff; stroke-opacity: .85; stroke-width: 1 } .wings .vein { fill: none; stroke-width: .6; stroke-opacity: .6 }
 .tw { fill: #fff0c2; transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s var(--d) ease-in-out infinite alternate } .wand { filter: drop-shadow(0 0 5px #ffd777); animation-duration: .7s } .dust { fill: #ffe3a0; opacity: 0; animation: dust 2.4s var(--d) linear infinite }
 @keyframes hover { from { transform: translateY(-5px) rotate(-3deg) } to { transform: translateY(5px) rotate(4deg) } } @keyframes flutter { from { transform: scaleX(1) } to { transform: scaleX(.62) skewY(-7deg) } }
@@ -161,13 +178,13 @@ figcaption { font: italic 1.12em/1.3 var(--fell); text-align: center }
 body:not(.loading) #loader * { animation-play-state: paused }
 
 /* plain reading mode, also the fallback without WebGL */
-.plain { background: linear-gradient(#2c4474, #1a2547 70vh) fixed } .plain :is(#world, #vignette, #pins, #onward, #spacer, #loader, #music, .petal) { display: none }
+.plain { background: linear-gradient(#2c4474, #1a2547 70vh) fixed } .plain :is(#world, #vignette, #pins, #onward, #spacer, #loader, .petal) { display: none }
 .plain main { max-width: 1000px; margin: 0 auto; padding: 120px 20px 130px }
 .plain main section, .plain main section.on { transition: none } .plain main section { position: static; visibility: visible; pointer-events: auto; padding: 0; margin-bottom: 64px; scroll-margin-top: 110px; --colw: 50% } .plain .cols { gap: 18px; align-items: flex-start } .plain .plaque { opacity: 1; translate: none } .plain .head > i { opacity: 1; animation: none } .plain .col { flex: 1; width: auto; margin: 0; padding: 0; overflow: visible } .plain .card { opacity: 1; translate: none; transition: none }
 
 @media (max-width: 1180px) { .intro { gap: 14px } .portrait { height: 122px; padding: 4px } .card .intro .hello { font-size: 1.45rem } }
-@media (min-width: 901px) and (max-width: 1180px) { .top { gap: 10px } .crest { width: 42px; height: 42px; padding: 4px } .crest img[src$=".svg"] { padding: 4px } .tome { width: 40px; height: 40px } .card { padding: 14px 15px } .card h3 { font-size: 1.16rem } .card .note { font-size: .95rem } nav a { padding: 9px 9px } .logo { font-size: 1.8rem } #talk { display: none } header.glass { padding-left: 10px } }
-@media (min-width: 901px) and (max-height: 760px) { .card { padding: 14px 18px } .card > * + * { margin-top: 6px } html { font-size: 15px } h2 { font-size: 1.85rem } }
+@media (min-width: 901px) and (max-width: 1180px) { .top { gap: 10px } .crest { width: 42px; height: 42px; padding: 4px } .crest img[src$=".svg"] { padding: 4px } .tome { width: 40px; height: 40px } .card { padding: 15px 17px } .card h3 { font-size: 1.16rem } .card .note { font-size: .95rem } nav a { padding: 9px 9px } .logo { font-size: 1.8rem } #talk { display: none } header.glass { padding-left: 10px } }
+@media (min-width: 901px) and (max-height: 760px) { .card { padding: 14px 19px } .head { margin-bottom: 15px } .head > i { margin-bottom: -18px; padding-bottom: 18px } .card > * + * { margin-top: 6px } html { font-size: 15px } h2 { font-size: 1.85rem } }
 @media (max-width: 900px) {
   :root { --edge: 12px; --bar: 56px }
   header.glass { top: 10px; grid-template-columns: 1fr auto } header #talk, #dock, #pins { display: none }

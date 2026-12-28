@@ -10,7 +10,7 @@ const J={
  async desktop(b){const p=await open(b,{viewport:{width:1440,height:810}});ok('starts home',await stop(p,'home'));await p.waitForTimeout(1500)
   ok('six signposts',await p.locator('#pins button:visible').count()===6)
   await p.click('.btn[href="#about"]');ok('CTA walks to About',await stop(p,'about'))
-  await p.mouse.move(900,400);for(let i=0;i<45&&await p.evaluate(()=>document.body.dataset.stop)!=='experience';i++){await p.mouse.wheel(0,110);await p.waitForTimeout(130)}console.log('stopped at',await p.evaluate(()=>[scrollY/innerHeight,document.body.dataset.stop]));ok('wheel walks to Experience',await stop(p,'experience',4000))
+  await p.mouse.move(900,400);for(let i=0;i<45&&await p.evaluate(()=>document.body.dataset.stop)!=='extracurricular';i++){await p.mouse.wheel(0,110);await p.waitForTimeout(130)}console.log('stopped at',await p.evaluate(()=>[scrollY/innerHeight,document.body.dataset.stop]));ok('wheel walks to Extracurricular',await stop(p,'extracurricular',4000))
   await p.click('nav a[href="#projects"]');await p.mouse.wheel(0,60);ok('nav to Projects',await stop(p,'projects'));await p.waitForTimeout(900)
   ok('focus follows',await p.evaluate(()=>document.activeElement.id)==='projects')
   await p.locator('#projects .tome').first().click();const at=await p.evaluate(()=>scrollY),count=t=>p.waitForFunction(t=>document.querySelector('.count').textContent===t,t,{timeout:6000}).then(()=>true,()=>false)
@@ -18,10 +18,10 @@ const J={
   await p.click('.next');ok('last page',await count('Page 4 of 4'));ok('keyboard focus survives the last page',await p.evaluate(()=>document.activeElement.className.includes('prev')))
   await p.mouse.move(300,500);await p.mouse.wheel(0,400);await p.waitForTimeout(300);ok('page behind stays put',await p.evaluate(()=>scrollY)===at)
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#reader').open,null,{timeout:6000});ok('book closes, focus returns',await p.evaluate(()=>document.activeElement.className)==='tome')
-  await p.click('#onward');ok('onward goes to next place',await stop(p,'skills'))
-  await p.click('#music');ok('music toggles',await p.getAttribute('#music','aria-pressed')==='true')
+  await p.click('#onward');ok('onward goes to next place',await stop(p,'awards'))
+  ok('music on by default',await p.getAttribute('#music','aria-pressed')==='true');await p.click('#music');ok('music toggles',await p.getAttribute('#music','aria-pressed')==='false')
   await p.click('#plain');ok('reading mode shows all',await p.locator('main section:visible').count()===7);await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await p.screenshot({path:S+'b_plain.png'})
-  await p.click('#plain');ok('back into story',await stop(p,'skills'));ok('no errors',!p.errs.length,p.errs.slice(0,3))},
+  await p.click('#plain');ok('back into story',await stop(p,'awards'));ok('no errors',!p.errs.length,p.errs.slice(0,3))},
  async views(b){for(const h of['home','contact']){const p=await open(b,{viewport:{width:1440,height:810}},'#'+h);await stop(p,h);await p.waitForTimeout(3000);await p.screenshot({path:S+'b_'+h+'.png'});await p.close()}},
  async mobile(b){for(const h of['home','projects']){const p=await open(b,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2},'#'+h);ok('mobile '+h,await stop(p,h));await p.waitForTimeout(2000);ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:S+'b_m'+h+'.png'});if(h==='projects'){const c=await p.evaluate(()=>{const r=document.querySelector('#projects .card').getBoundingClientRect();return[r.x+r.width/2-innerWidth/2,r.y+r.height/2-innerHeight/2]});ok('mobile card centred',Math.abs(c[0])<3&&Math.abs(c[1])<40,c)};ok('mobile clean',!p.errs.length,p.errs.slice(0,2));await p.close()}},
  async calm(b){const p=await open(b,{viewport:{width:1280,height:720},reducedMotion:'reduce'});await p.click('nav a[href="#awards"]');ok('reduced motion jumps',await stop(p,'awards',5000));ok('calm clean',!p.errs.length,p.errs.slice(0,2))},

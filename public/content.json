@@ -34,125 +34,72 @@
         {
           "side": "left",
           "portrait": "sasindi.webp",
-          "hello": "Hello, I’m Sasindi Peiris",
-          "title": "I teach machines to notice small things.",
-          "text": "I’m an engineering student with a deep passion for computer vision and deep learning. I enjoy researching these fields and applying them to solve practical problems.",
+          "title": "Hello, I’m Sasindi Peiris",
+          "text": "I am an engineering student passionate about computer vision and deep learning. I enjoy researching these fields and applying them to solve real world problems.",
           "button": {
             "label": "Start the walk",
             "url": "#about"
-          }
-        },
-        {
-          "side": "right",
-          "title": "Currently",
-          "logo": "teaai.png",
-          "text": "AI Engineer Intern at TeaAI, and a final-year engineering undergraduate at the University of Moratuwa.",
-          "tags": [
-            "PyTorch",
-            "TensorFlow",
-            "Hugging Face",
-            "MONAI",
-            "Python",
-            "C++"
-          ]
-        },
-        {
-          "side": "right",
-          "title": "The story so far",
-          "text": "School prefect, debater, event host, AI engineer. The book tells it in pictures.",
-          "book": {
-            "title": "The story so far",
-            "pages": [
-              {
-                "photo": "village.jpg",
-                "caption": "Where the walk begins"
-              },
-              {
-                "title": "Gampaha",
-                "text": "I studied at Lyceum International School from 2010 to 2021, in the Physical Science stream. I was Deputy Head Prefect, and a member of the debating team, the drama society and the Gavel Club."
-              },
-              {
-                "photo": "forest.jpg",
-                "title": "Moratuwa",
-                "text": "Since 2022 I have been reading for a BSc Eng (Hons) in Electronic and Telecommunication Engineering at the University of Moratuwa."
-              },
-              {
-                "photo": "library.jpg",
-                "title": "Into computer vision",
-                "text": "I joined TeaAI as an AI Engineer Intern in December 2025, and I still work there part-time on finding small objects in textured data."
-              },
-              {
-                "photo": "terrace.jpg",
-                "caption": "And the evening is still young"
-              }
-            ]
           }
         }
       ]
     },
     {
       "id": "about",
-      "menu": "About",
+      "menu": "Education",
       "place": "The cottage",
       "heading": {
-        "title": "About Sasindi"
+        "title": "Education"
       },
       "cards": [
         {
           "side": "left",
-          "title": "When I’m not training models",
-          "text": "I compete in public speaking contests, host university events, and take on leadership roles."
-        },
-        {
-          "side": "left",
-          "title": "Clubs",
-          "list": [
-            {
-              "logo": "gavel.png",
-              "title": "Gavel Club",
-              "text": "Vice President of Education"
-            },
-            {
-              "logo": "moramaths.png",
-              "title": "Mora Maths",
-              "text": "Vice President of Education"
-            },
-            {
-              "logo": "rotaract.png",
-              "title": "Rotaract Club",
-              "text": "Co-Chair, Rotakuppiya"
-            },
-            {
-              "logo": "ieee-sb.png",
-              "title": "IEEE Student Branch",
-              "text": "Member"
-            },
-            {
-              "logo": "eclub.png",
-              "title": "E-Club",
-              "text": "Member"
-            }
-          ]
-        },
-        {
-          "side": "right",
-          "title": "University of Moratuwa",
-          "logo": "moratuwa.png",
-          "note": "2022 to present",
-          "text": "BSc Eng (Hons) in Electronic and Telecommunication Engineering, undergraduate. CGPA 3.66."
-        },
-        {
-          "side": "right",
           "title": "Lyceum International School",
           "logo": "lyceum.png",
-          "note": "Gampaha, 2010 to 2021",
-          "text": "Physical Science stream, Advanced Level. Z-score 2.5540.",
+          "list": [
+            {
+              "title": "O/L",
+              "text": "9 As"
+            },
+            {
+              "title": "A/L",
+              "sub": [
+                {
+                  "title": "Stream",
+                  "text": "Physical Science"
+                },
+                {
+                  "title": "Grades",
+                  "text": "3 As"
+                },
+                {
+                  "title": "Z-score",
+                  "text": "2.5540"
+                },
+                {
+                  "title": "District rank (Gampaha)",
+                  "text": "5"
+                },
+                {
+                  "title": "Island rank",
+                  "text": "111"
+                }
+              ]
+            },
+            {
+              "title": "Member of the Senior Debating Team, English Drama Society and Gavel Club"
+            },
+            {
+              "title": "Deputy Head Prefect (2019/2020)"
+            },
+            {
+              "title": "**Most Outstanding Student of the Year** (2022)"
+            }
+          ],
           "book": {
             "title": "School days",
             "pages": [
               {
-                "photo": "cottage.jpg",
-                "caption": "The cottage"
+                "photo": "cottage.jpg"
               },
               {
                 "title": "Advanced Level",
@@ -173,54 +120,44 @@
               }
             ]
           }
+        },
+        {
+          "side": "right",
+          "title": "University of Moratuwa",
+          "logo": "moratuwa.png",
+          "note": "2022 to present",
+          "list": [
+            {
+              "title": "BSc Eng (Hons) in Electronic and Telecommunication Engineering"
+            },
+            {
+              "title": "CGPA",
+              "text": "3.66"
+            },
+            {
+              "logo": "gavel.png",
+              "title": "**Vice President of Education, Gavel Club**",
+              "when": "Mar 2025 to Mar 2026"
+            },
+            {
+              "logo": "moramaths.png",
+              "title": "**Vice President of Education, Mora Maths**",
+              "when": "Dec 2024 to Jan 2026"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "experience",
-      "menu": "Experience",
+      "id": "extracurricular",
+      "menu": "Extracurricular",
       "place": "The winter forest",
       "heading": {
-        "title": "Experience",
-        "text": "Two internships, two societies and one school full of prefects."
+        "title": "Extracurricular"
       },
       "cards": [
         {
           "side": "left",
-          "title": "AI Engineer Intern, TeaAI",
-          "logo": "teaai.png",
-          "list": [
-            {
-              "title": "Part-time",
-              "when": "Aug 2026 to present",
-              "text": "Improving the detection of small objects in textured data."
-            },
-            {
-              "title": "Full internship",
-              "when": "Dec 2025 to Jul 2026",
-              "text": "Deep learning for fine-grained classification and price forecasting."
-            }
-          ],
-          "book": {
-            "title": "Notes from TeaAI",
-            "pages": [
-              {
-                "photo": "texture.svg",
-                "title": "Small things in busy places",
-                "text": "Finding small objects in textured data, with different models, data augmentations, hyperparameter tuning and custom adjustments across the detection pipeline."
-              },
-              {
-                "title": "Research to pipeline",
-                "text": [
-                  "Researched and implemented deep learning models for fine-grained classification and price forecasting, with classical image processing where it suited the problem.",
-                  "Built several projects end to end, from first research to working pipelines, with clean code and documentation."
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "side": "right",
           "title": "Vice President of Education",
           "logo": "gavel.png",
           "note": "Gavel Club, Mar 2025 to Mar 2026",
@@ -241,7 +178,7 @@
           }
         },
         {
-          "side": "right",
+          "side": "left",
           "title": "Vice President of Education",
           "logo": "moramaths.png",
           "note": "Mathematics Society, Dec 2024 to Jan 2026",
@@ -249,9 +186,55 @@
         },
         {
           "side": "right",
-          "title": "Deputy Head Prefect",
-          "logo": "lyceum.png",
-          "note": "Lyceum International School, 2019 to 2020"
+          "title": "Clubs",
+          "list": [
+            {
+              "logo": "rotaract.png",
+              "title": "Rotaract Club",
+              "text": "Co-Chair, Rotakuppiya"
+            },
+            {
+              "logo": "ieee-sb.png",
+              "title": "IEEE Student Branch",
+              "text": "Member"
+            },
+            {
+              "logo": "eclub.png",
+              "title": "E-Club",
+              "text": "Member"
+            }
+          ]
+        },
+        {
+          "side": "right",
+          "title": "On stage and behind it",
+          "logo": "mic.svg",
+          "text": "Host of MERCon, SLRC and Spark Challenge. Co-chair of Speech Olympiad XVII and Mathematics Day.",
+          "book": {
+            "title": "On stage and behind it",
+            "pages": [
+              {
+                "photo": "ballroom.jpg",
+                "caption": "The room before the guests arrive"
+              },
+              {
+                "title": "Host",
+                "text": [
+                  "MERCon 2023 and 2024",
+                  "SLRC 2024 and 2025",
+                  "Spark Challenge 2024",
+                  "Inauguration of the 23rd Batch, Engineering Faculty",
+                  "12th Installation, Rotaract Club of Alumni of UoM",
+                  "18th Installation, Gavel Club of UoM"
+                ]
+              },
+              {
+                "photo": "mic.svg",
+                "title": "Co-chair",
+                "text": "Speech Olympiad XVII, Rotakuppiya, Mathematics Day and the Mora Maths orientation."
+              }
+            ]
+          }
         }
       ]
     },
@@ -435,63 +418,107 @@
       ]
     },
     {
-      "id": "skills",
-      "menu": "Skills",
+      "id": "awards",
+      "menu": "Awards",
       "place": "The West Wing",
       "heading": {
-        "title": "Skills",
-        "text": "Petals that aren’t going to fall."
+        "title": "Awards"
       },
       "cards": [
         {
           "side": "left",
-          "title": "AI and computer vision",
-          "tags": [
-            "PyTorch",
-            "TensorFlow",
-            "Hugging Face",
-            "LiteRT"
-          ]
+          "title": "Winner, Bosch Tech Summit",
+          "logo": "bosch.svg",
+          "note": "October 2025",
+          "text": "For RODO AI, an AI agent supporting ROS-based development."
         },
         {
           "side": "left",
-          "title": "Medical imaging",
-          "tags": [
-            "MONAI",
-            "ITK",
-            "ITK-SNAP"
-          ]
+          "title": "Best Commercial Value Product",
+          "logo": "ice.png",
+          "note": "ICE Bootcamp, August 2025",
+          "text": "A prototype app supporting the day-to-day life of adults with ADHD."
+        },
+        {
+          "side": "right",
+          "title": "Gavelier of the Year",
+          "logo": "gavel.png",
+          "note": "March 2025",
+          "text": "For contributions to the Gavel Club of University of Moratuwa.",
+          "book": {
+            "title": "Medals and microphones",
+            "pages": [
+              {
+                "photo": "medal.svg",
+                "caption": "Gavelier of the Year, March 2025"
+              },
+              {
+                "title": "On the podium",
+                "text": [
+                  "**Oratio 2024.** Second runner-up, Impromptu Speaking, senior category.",
+                  "**Media Awards.** Finalist, English Announcing, university category.",
+                  "**SpeechMaster 2024.** Reserve finalist."
+                ]
+              },
+              {
+                "title": "Semi-finals",
+                "text": "Speech Olympiad XVI and XIX, Best Speaker 2024, Enliven 2025 and SpeechMaster 2025."
+              }
+            ]
+          }
+        },
+        {
+          "side": "right",
+          "title": "Most Outstanding Student",
+          "logo": "lyceum.png",
+          "note": "Lyceum International School, November 2022"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "menu": "Experience",
+      "place": "The ballroom",
+      "heading": {
+        "title": "Experience"
+      },
+      "cards": [
+        {
+          "side": "left",
+          "title": "AI Engineer Intern, TeaAI",
+          "logo": "teaai.png",
+          "list": [
+            {
+              "title": "Part-time",
+              "when": "Aug 2026 to present",
+              "text": "Improving the detection of small objects in textured data."
+            },
+            {
+              "title": "Full internship",
+              "when": "Dec 2025 to Jul 2026",
+              "text": "Deep learning for fine-grained classification and price forecasting."
+            }
+          ],
+          "book": {
+            "title": "Notes from TeaAI",
+            "pages": [
+              {
+                "photo": "texture.svg",
+                "title": "Small things in busy places",
+                "text": "Finding small objects in textured data, with different models, data augmentations, hyperparameter tuning and custom adjustments across the detection pipeline."
+              },
+              {
+                "title": "Research to pipeline",
+                "text": [
+                  "Researched and implemented deep learning models for fine-grained classification and price forecasting, with classical image processing where it suited the problem.",
+                  "Built several projects end to end, from first research to working pipelines, with clean code and documentation."
+                ]
+              }
+            ]
+          }
         },
         {
           "side": "left",
-          "title": "Languages",
-          "tags": [
-            "Python",
-            "C++",
-            "Java",
-            "SQL"
-          ]
-        },
-        {
-          "side": "right",
-          "title": "Tools and cloud",
-          "tags": [
-            "Git",
-            "Bitbucket",
-            "AWS"
-          ]
-        },
-        {
-          "side": "right",
-          "title": "With people",
-          "tags": [
-            "Public speaking",
-            "Technical writing",
-            "Research"
-          ]
-        },
-        {
-          "side": "right",
           "title": "Certifications",
           "logo": "scroll.svg",
           "text": "Four specializations and ten Kaggle micro-courses, with their credentials.",
@@ -499,8 +526,7 @@
             "title": "Certifications",
             "pages": [
               {
-                "photo": "westwing.jpg",
-                "caption": "The West Wing"
+                "photo": "westwing.jpg"
               },
               {
                 "title": "Deep Learning Specialization",
@@ -567,96 +593,27 @@
               }
             ]
           }
-        }
-      ]
-    },
-    {
-      "id": "awards",
-      "menu": "Awards",
-      "place": "The ballroom",
-      "heading": {
-        "title": "Awards and stages",
-        "text": "A few evenings worth dressing up for."
-      },
-      "cards": [
-        {
-          "side": "left",
-          "title": "Winner, Bosch Tech Summit",
-          "logo": "bosch.svg",
-          "note": "October 2025",
-          "text": "For RODO AI, an AI agent supporting ROS-based development."
-        },
-        {
-          "side": "left",
-          "title": "Best Commercial Value Product",
-          "logo": "ice.png",
-          "note": "ICE Bootcamp, August 2025",
-          "text": "A prototype app supporting the day-to-day life of adults with ADHD."
         },
         {
           "side": "right",
-          "title": "Gavelier of the Year",
-          "logo": "gavel.png",
-          "note": "March 2025",
-          "text": "For contributions to the Gavel Club of University of Moratuwa.",
-          "book": {
-            "title": "Medals and microphones",
-            "pages": [
-              {
-                "photo": "medal.svg",
-                "caption": "Gavelier of the Year, March 2025"
-              },
-              {
-                "title": "On the podium",
-                "text": [
-                  "**Oratio 2024.** Second runner-up, Impromptu Speaking, senior category.",
-                  "**Media Awards.** Finalist, English Announcing, university category.",
-                  "**SpeechMaster 2024.** Reserve finalist."
-                ]
-              },
-              {
-                "title": "Semi-finals",
-                "text": "Speech Olympiad XVI and XIX, Best Speaker 2024, Enliven 2025 and SpeechMaster 2025."
-              }
-            ]
-          }
-        },
-        {
-          "side": "right",
-          "title": "Most Outstanding Student",
-          "logo": "lyceum.png",
-          "note": "Lyceum International School, November 2022"
-        },
-        {
-          "side": "right",
-          "title": "On stage and behind it",
-          "logo": "mic.svg",
-          "text": "Host of MERCon, SLRC and Spark Challenge. Co-chair of Speech Olympiad XVII and Mathematics Day.",
-          "book": {
-            "title": "On stage and behind it",
-            "pages": [
-              {
-                "photo": "ballroom.jpg",
-                "caption": "The room before the guests arrive"
-              },
-              {
-                "title": "Host",
-                "text": [
-                  "MERCon 2023 and 2024",
-                  "SLRC 2024 and 2025",
-                  "Spark Challenge 2024",
-                  "Inauguration of the 23rd Batch, Engineering Faculty",
-                  "12th Installation, Rotaract Club of Alumni of UoM",
-                  "18th Installation, Gavel Club of UoM"
-                ]
-              },
-              {
-                "photo": "mic.svg",
-                "title": "Co-chair",
-                "text": "Speech Olympiad XVII, Rotakuppiya, Mathematics Day and the Mora Maths orientation."
-              }
-            ]
-          }
+          "title": "Skills",
+          "text": "The tools I work with, alongside public speaking, technical writing and research.",
+          "tags": [
+            "PyTorch",
+            "TensorFlow",
+            "Hugging Face",
+            "LiteRT",
+            "MONAI",
+            "ITK",
+            "ITK-SNAP",
+            "Python",
+            "C++",
+            "Java",
+            "SQL",
+            "Git",
+            "Bitbucket",
+            "AWS"
+          ]
         }
       ]
     },

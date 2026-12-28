@@ -3,10 +3,10 @@ import { site, tagIcons } from './content.js'
 const ICONS = {
   home: '<path d="M3 20V11l5-5 5 5v9zM13 12l3-3 5 5v6h-8M7 20v-5h2.5v5M6.8 6.8V4"/>',
   about: '<path d="M4 11.5 12 5l8 6.5M6 10v10h12V10M12 17.5c-2.4-1.5-3-2.6-3-3.5a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 .9-.6 2-3 3.5z"/>',
-  experience: '<path d="M9 3 5 9h2l-3.5 5H7l-3 4h10l-3-4h2.5L11 9h2zM9 18v3M17.5 8 15 12h1.5l-1.5 3M17.5 8 20 12h-1.5l2.5 4h-2l2 3h-5M17.8 19v2"/>',
+  extracurricular: '<path d="M9 3 5 9h2l-3.5 5H7l-3 4h10l-3-4h2.5L11 9h2zM9 18v3M17.5 8 15 12h1.5l-1.5 3M17.5 8 20 12h-1.5l2.5 4h-2l2 3h-5M17.8 19v2"/>',
   projects: '<path d="M4 4h4v16H4zM8 6h4v14H8zM13 6.5l3.8-1 3.7 13.7-3.8 1zM4 8h4M8 10h4M14 10l3.8-1"/>',
-  skills: '<path d="M12 21v-8M12 18c-2 0-4-1-4.5-3 2.2-.3 4 .6 4.5 3zM12 13c-4 0-5.5-3-4.5-6.5C9 7.3 10 7 12 5c2 2 3 2.3 4.5 1.5C17.5 10 16 13 12 13zM12 10.5c-1.5-.5-1.8-2-1-3.2"/>',
-  awards: '<path d="M12 2v5M12 7c-1 3-7 2-8 6h16c-1-4-7-3-8-6zM12 13v5M5 13v3M19 13v3M12 21v0M9 13v3M15 13v3"/>',
+  awards: '<path d="M12 21v-8M12 18c-2 0-4-1-4.5-3 2.2-.3 4 .6 4.5 3zM12 13c-4 0-5.5-3-4.5-6.5C9 7.3 10 7 12 5c2 2 3 2.3 4.5 1.5C17.5 10 16 13 12 13zM12 10.5c-1.5-.5-1.8-2-1-3.2"/>',
+  experience: '<path d="M12 2v5M12 7c-1 3-7 2-8 6h16c-1-4-7-3-8-6zM12 13v5M5 13v3M19 13v3M12 21v0M9 13v3M15 13v3"/>',
   contact: '<path d="M19.5 14.5A8 8 0 1 1 10 4a6.5 6.5 0 0 0 9.5 10.5zM18 4v4M16 6h4"/>',
   book: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14M6 8.5c1.3 0 2.300.2 3.200.5M6 12c1.3 0 2.300.2 3.200.5M18 8.5c-1.3 0-2.300.2-3.200.5M18 12c-1.3 0-2.300.2-3.200.5"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>', cv: '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',
@@ -36,7 +36,7 @@ export function cardHTML(c, i, venue) {
     <div class="top">${c.logo ? crest(c.logo) : ''}<div>${c.portrait ? '' : hello}<${h}>${words(c.title || '')}</${h}>${c.note ? `<p class="note">${words(c.note)}</p>` : ''}</div>
     ${c.book ? `<button class="tome" data-book="${books.push(c.book) - 1}" aria-label="Open the book: ${esc(c.book.title)}" title="Open the book">${icon('book')}</button>` : ''}</div>
     ${paras(c.text)}
-    ${c.list ? `<dl>${c.list.map(x => `<div${x.logo ? ' class="member"' : ''}>${x.logo ? crest(x.logo) : ''}<dt>${words(x.title)}${x.when ? ` <span>${words(x.when)}</span>` : ''}</dt><dd>${words(x.text || '')}</dd></div>`).join('')}</dl>` : ''}
+    ${c.list ? `<dl>${c.list.map(x => `<div${x.logo ? ' class="member"' : ''}>${x.logo ? crest(x.logo) : ''}<dt>${words(x.title)}${x.when ? ` <span>${words(x.when)}</span>` : ''}</dt><dd>${words(x.text || '')}</dd>${x.sub ? `<dd class="sub">${x.sub.map(y => `<span><b>${words(y.title)}</b>${y.text ? ': ' + words(y.text) : ''}</span>`).join('')}</dd>` : ''}</div>`).join('')}</dl>` : ''}
     ${c.tags ? `<ul class="tags">${c.tags.map(t => `<li>${tagIcon(tagIcons[t])}${words(t)}</li>`).join('')}</ul>` : ''}
     ${linkList(c.links)}${c.button ? a(c.button, 'btn') : ''}</article>`
 }

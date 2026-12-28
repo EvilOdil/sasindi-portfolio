@@ -5,8 +5,8 @@ import { toggleMusic } from './music.js'
 
 // where along the path (metres) each venue sits, and where its signpost floats
 const WHERE = {
-  home: { y: 0 }, about: { y: 47.5, pin: [13, 4.5, 55] }, experience: { y: 98, pin: [-3, 10, 98] }, projects: { y: 194.5, pin: [-42, 28, 180] },
-  skills: { y: 230.5, pin: [42, 28, 180] }, awards: { y: 266, pin: [-40, 43, 190] }, contact: { y: 304, pin: [40, 43, 190] },
+  home: { y: 0 }, about: { y: 47.5, pin: [13, 4.5, 55] }, extracurricular: { y: 98, pin: [-3, 10, 98] }, projects: { y: 194.5, pin: [-42, 28, 180] },
+  awards: { y: 230.5, pin: [42, 28, 180] }, experience: { y: 266, pin: [-40, 43, 190] }, contact: { y: 304, pin: [40, 43, 190] },
 }
 const stops = venues.map(v => ({ ...v, ...WHERE[v.id] }))
 const $ = (s, r = document) => r.querySelector(s), body = document.body
@@ -23,7 +23,15 @@ sections.forEach(s => s.querySelectorAll('.col').forEach((c, side) => [...c.chil
 for (const s of sections) { const row = $('.cols', s), n = s.querySelectorAll('.card').length, el = $('.nth', s); if (el) (row.onscroll = () => { el.textContent = `${Math.round(row.scrollLeft / Math.max(1, row.scrollWidth - row.clientWidth) * (n - 1)) + 1} of ${n}` })() }
 document.querySelectorAll('[data-book]').forEach(b => { b.onclick = () => openBook(books[b.dataset.book], b, plain ? null : world) })
 
-$('#music').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Stop music' : 'Play music'); toggleMusic(on) }
+// ---- music is on unless the visitor turned it off before. Browsers keep a page silent until the first click, tap or key, so it starts then, or at once where that is allowed.
+const music = $('#music'), GESTURES = ['pointerup', 'keydown'], kept = v => { try { return v ? localStorage.setItem('music', v) : localStorage.getItem('music') } catch { return null } }
+const setMusic = on => { GESTURES.forEach(g => removeEventListener(g, firstTouch, true)); music.setAttribute('aria-pressed', on); music.setAttribute('aria-label', on ? 'Stop music' : 'Play music'); toggleMusic(on) }
+const firstTouch = e => { if (!music.contains(e.target) && navigator.userActivation?.isActive !== false) setMusic(true) }   // the button speaks for itself
+music.onclick = () => { const on = music.getAttribute('aria-pressed') !== 'true'; kept(on ? 'on' : 'off'); setMusic(on) }
+if (kept() !== 'off') {
+  GESTURES.forEach(g => addEventListener(g, firstTouch, true))
+  const probe = new AudioContext(); probe.onstatechange = () => { if (probe.state !== 'running') return; probe.onstatechange = null; probe.close(); if (music.getAttribute('aria-pressed') !== 'true' && kept() !== 'off') setMusic(true) }
+}
 
 // ---- scroll <-> path. Each stop gets a plateau, so a panel holds still while it is read.
 const DWELL = .55, keys = []; { let s = 0; stops.forEach((p, i) => { if (i) s += .5 + (p.y - stops[i - 1].y) * .034; keys.push([s, p.y]); s += DWELL; keys.push([s, p.y]) }) }
@@ -52,7 +60,7 @@ function setPlain(on) {
 function start(W) {
   const { S, at, cam, frame } = W; world = W
   $('#plain').onclick = () => setPlain(!plain)
-  $('#pins').innerHTML = stops.slice(1).map((s, i) => `<button data-i="${i + 1}"><span class="glass">${icon(s.id)}<b>${esc(s.menu)}</b><small>${esc(s.place)}</small></span></button>`).join('')
+  $('#pins').innerHTML = stops.slice(1).map((s, i) => `<button data-i="${i + 1}"><span class="glass">${icon(s.id)}<b>${esc(s.menu)}</b></span></button>`).join('')
   const pins = [...document.querySelectorAll('#pins button')]; pins.forEach(p => { p.onclick = () => travel(+p.dataset.i) })
   $('#onward').onclick = () => travel(Math.min(stops.length - 1, (active < 0 ? stops.findIndex(s => s.y > S.y) : active + 1)))
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { S.look.tx = e.clientX / innerWidth * 2 - 1; S.look.ty = e.clientY / innerHeight * 2 - 1 } })
@@ -65,8 +73,8 @@ function start(W) {
     if (wantFocus && i >= 0 && !trip) { wantFocus = false; sections[i].focus({ preventScroll: true }) }
   }
   function place() {
-    const n = stops.find(s => s.y > S.y + 1), low = s => s.place[0].toLowerCase() + s.place.slice(1)
-    say($('#onward b'), active >= 0 ? stops[active].place : 'On the way'); say($('#onward small'), S.y < 2 ? 'Scroll to walk' : n ? 'Next, ' + low(n) : 'Journey’s end')
+    const n = stops.find(s => s.y > S.y + 1)
+    say($('#onward b'), active >= 0 ? stops[active].menu : 'On the way'); say($('#onward small'), S.y < 2 ? 'Scroll to walk' : n ? 'Next: ' + n.menu : 'Journey’s end')
   }
   const say = (el, t) => { if (el.textContent !== t) el.textContent = t }
   function hud() {
@@ -93,13 +101,24 @@ function start(W) {
     S.target = yAt(scrollY / innerHeight)
     const l = S.look; l.x += ((l.tx || 0) - l.x) * .05; l.y += ((l.ty || 0) - l.y) * .05
     const close = stops.at(-1).y - S.y < 1.5, ease = 1 - Math.exp(-dt * 3)
-    S.turn += ((close || reading() ? Math.PI - .1 : stops[active]?.id === 'awards' ? .5 : 0) - S.turn) * ease; S.wave = (S.wave || 0) + ((close && !still ? 1 : 0) - (S.wave || 0)) * ease
+    S.turn += ((close || reading() ? Math.PI - .1 : stops[active]?.id === 'experience' ? .5 : 0) - S.turn) * ease; S.wave = (S.wave || 0) + ((close && !still ? 1 : 0) - (S.wave || 0)) * ease
     frame(dt, now / 1000, still); hud()
   }
   history.scrollRestoration = 'manual'; setActive(i0 > 0 ? i0 : 0); requestAnimationFrame(tick); body.classList.remove('loading')
   if (import.meta.env.DEV) window.W = W
 }
 
-import('./world.js').then(({ createWorld }) => createWorld($('#world'), p => { $('#loader svg').style.setProperty('--p', Math.min(1, p) || 0) }))
-  .then(async W => { const i = stops.findIndex(s => '#' + s.id === location.hash); if (i > 1) await (i > 2 ? W.ready : W.forest); start(W) })
-  .catch(err => { console.error(err); body.classList.remove('loading'); setPlain(true); $('#plain').hidden = true })
+// ---- loading screen, about five seconds: the fairy loops across (longer if the village is still on its way), then sprays stars from her wand
+const FLIGHT = 2900, SPRAY = 1900, art = $('#loader svg'); let loaded = 0, flown = 0, before = performance.now(), flight
+const sprayed = new Promise(done => { flight = setInterval(() => {
+  const now = performance.now(); flown = Math.min(1, loaded, flown + Math.min(200, now - before) / FLIGHT); before = now; art.style.setProperty('--p', flown)
+  if (flown === 1) { clearInterval(flight); setTimeout(() => { spray(); setTimeout(done, SPRAY) }, 150) }
+}, 50) })
+function spray() {
+  const r = (a, b) => a + Math.random() * (b - a), star = 'M0-6q.8 5.200 6 6q-5.200.8-6 6q-.8-5.200-6-6q5.200-.8 6-6z'
+  $('.hover', art).insertAdjacentHTML('beforeend', `<g transform="translate(39 -41)">${Array.from({ length: 54 }, (_, i) => { const a = r(-2.95, -.35), d = r(45, 135); return `<path class="spark" d="${star}" fill="${['#ffe3a0', '#fff6da', '#ffc65c', '#ffc4e6'][i % 4]}" style="--x:${(Math.cos(a) * d).toFixed()}px;--y:${(Math.sin(a) * d).toFixed()}px;--s:${r(.45, 1.5).toFixed(2)};--d:${(i / 54 * .75).toFixed(2)}s"/>` }).join('')}</g>`)
+  art.classList.add('cast')
+}
+import('./world.js').then(({ createWorld }) => createWorld($('#world'), p => { loaded = p || 0 }))
+  .then(async W => { const i = stops.findIndex(s => '#' + s.id === location.hash); if (i > 1) await (i > 2 ? W.ready : W.forest); loaded = 1; await sprayed; start(W) })
+  .catch(err => { console.error(err); clearInterval(flight); body.classList.remove('loading'); setPlain(true); $('#plain').hidden = true })

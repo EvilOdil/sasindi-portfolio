@@ -10,7 +10,7 @@ const ICONS = {
   experience: '<rect x="3" y="7.500" width="18" height="12.500" rx="2"/><path d="M8.800 7.500V4.500h6.400v3M3 13h18M12 11.800v2.600"/>',
   parttime: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 11.500v3"/>',
   contact: '<path d="M5.500 4.500h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-4.500 4v-4h-2a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path class="solid" d="M12 6.500Q12.500 10 16 10.500Q12.500 11 12 14.500Q11.500 11 8 10.500Q11.500 10 12 6.500z"/>',
-  cards: '<rect x="3.5" y="4" width="7.5" height="9.5" rx="1.5"/><rect x="13.500" y="4" width="7" height="5.500" rx="1.5"/><rect x="3.5" y="16" width="7.5" height="4" rx="1.5"/><rect x="13.500" y="11.500" width="7" height="8.500" rx="1.5"/>',
+  page: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
   pause: '<path d="M9 6.500v11M15 6.500v11"/>', play: '<path class="solid" d="M9 6.200v11.600a.6.6 0 0 0 .9.5l9-5.800a.6.6 0 0 0 0-1l-9-5.800a.6.6 0 0 0-.9.5z"/>',
   castle: '<path d="M4 20V10l3-5 3 5v2h4v-2l3-5 3 5v10zM4 10h6M14 10h6M10 20v-3a2 2 0 0 1 4 0v3"/>',
   book: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14M6 8.5c1.3 0 2.300.2 3.200.5M6 12c1.3 0 2.300.2 3.200.5M18 8.5c-1.3 0-2.300.2-3.200.5M18 12c-1.3 0-2.300.2-3.200.5"/>',
@@ -27,7 +27,7 @@ const ICONS = {
 export const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-const words = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => a({ label: t, url: u }, '', true))
+const words = s => esc(s).replace(/\b[A-Z]-[A-Za-z]+/g, '<span class="whole">$&</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => a({ label: t, url: u }, '', true))
 // our own PDFs download, other sites open beside this one
 export const where = u => /^(#|mailto:|tel:)/.test(u) ? '' : /^\/.*\.pdf$/i.test(u) ? 'download' : 'target="_blank" rel="noopener"'
 const a = (l, cls = '', done, mark) => `<a ${cls && `class="${cls}"`} href="${done ? l.url : esc(l.url)}" ${where(l.url)}>${mark ? icon(mark) : ''}<span>${done ? l.label : l.page ? `<span class="walk">${esc(l.label)}</span><span class="page">${esc(l.page)}</span>` : esc(l.label)}</span></a>`
@@ -38,12 +38,14 @@ const linkList = l => l ? `<ul class="links">${l.map(x => { const m = markFor(x.
 // one-colour icons (.svg, -mono.png) take the site's gold; anything else is shown as it is
 const tagIcon = f => !f ? '' : /(\.svg|-mono\.png)$/.test(f) ? `<i style="--icon:url('/logos/${esc(f)}')"></i>` : `<img loading="lazy" decoding="async" src="/logos/${esc(f)}" alt="">`
 const crest = f => `<span class="crest"><img loading="lazy" decoding="async" src="/logos/${esc(f)}" alt=""></span>`
+// a place or a role and its dates, "TeaAI, Dec 2025 to Jul 2026": one line in the story, the dates on the right in quick view
+const noteHTML = n => { const m = /^(.+), ((?:[A-Z][a-z]{2} )?\d{4}\b.*)$/.exec(n); return m ? `<p class="note dated"><span>${words(m[1])}<i>, </i></span><span>${words(m[2])}</span></p>` : `<p class="note">${words(n)}</p>` }
 export const books = []
 export function cardHTML(c, i, venue) {
   const h = i || venue.heading ? 'h3' : 'h1', hello = c.hello ? `<p class="hello">${words(c.hello)}</p>` : ''
   return `<article class="card glass${i ? '' : ' first'}">
     ${c.portrait ? `<div class="intro"><span class="portrait"><img src="/photos/${esc(c.portrait)}" alt="Portrait of ${esc(site.owner)}"></span>${hello}</div>` : ''}
-    <div class="top">${c.logo ? crest(c.logo) : ''}<div>${c.portrait ? '' : hello}<${h}>${words(c.title || '')}</${h}>${c.note ? `<p class="note">${words(c.note)}</p>` : ''}</div>
+    <div class="top">${c.logo ? crest(c.logo) : ''}<div>${c.portrait ? '' : hello}<${h}>${words(c.title || '')}</${h}>${c.note ? noteHTML(c.note) : ''}</div>
     ${c.book ? `<button class="tome" data-book="${books.push(c.book) - 1}" aria-label="Open the book: ${esc(c.book.title)}" title="Open the book">${icon('book')}</button>` : ''}</div>
     ${paras(c.text)}
     ${c.list ? `<dl>${c.list.map(x => `<div${x.logo ? ' class="member"' : ''}>${x.logo ? crest(x.logo) : ''}<dt>${words(x.title)}${x.when ? ` <span>${words(x.when)}</span>` : ''}</dt><dd>${words(x.text || '')}</dd>${x.sub ? `<dd class="sub">${x.sub.map(y => `<span><b>${words(y.title)}</b>${y.text ? ': ' + words(y.text) : ''}</span>`).join('')}</dd>` : ''}</div>`).join('')}</dl>` : ''}

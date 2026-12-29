@@ -1,6 +1,9 @@
 // An original little music-box waltz in D, synthesised live: no audio files, nothing borrowed.
 const BASS = [[38, 57, 62, 66], [35, 54, 59, 62], [43, 55, 59, 62], [45, 57, 61, 64], [38, 57, 62, 66], [40, 55, 59, 64], [45, 55, 61, 64], [38, 54, 57, 62]]
 const TUNE = [[78, 0, 81], [83, 81, 78], [79, 0, 74], [76, 0, 73], [74, 78, 81], [83, 0, 79], [76, 73, 76], [74, 0, 0], [86, 0, 85], [83, 0, 78], [79, 83, 81], [76, 0, 81], [78, 76, 74], [71, 0, 76], [73, 74, 76], [74, 0, 0]]
+// each place has its own quiet: [metres along the path, how loud]. Softer among the trees and in the library, a little fuller in the ballroom. Never loud.
+const PLACE = [[0, .34], [60, .32], [84, .24], [150, .25], [226, .25], [246, .27], [258, .38], [288, .38], [304, .28]]
+let mood = PLACE[0], playing = false, heard = -1e9
 let ctx, out, air, timer, next = 0, beat = 0
 function pluck(note, t, vol, len, to = out) {
   const f = 440 * 2 ** ((note - 69) / 12)
@@ -26,15 +29,22 @@ export const twinkle = u => { if (audible()) pluck(BELLS[Math.min(12, Math.floor
 /** the spray: a run up the bells, a breath of air, and glints falling after it */
 export function shower() {
   if (!audible()) return
-  const t = ctx.currentTime + .02; BELLS.forEach((n, i) => pluck(n, t + i * .032, .1, 1.5, air)); for (let i = 0; i < 26; i++) { const q = Math.random(); pluck(BELLS[12 - Math.floor(q * 9 + Math.random() * 3)], t + .4 + q * 1.7, .075 * (1 - q * .7), 1.3, air) }
+  const t = ctx.currentTime + .02; BELLS.forEach((n, i) => pluck(n, t + i * .032, .1, 1.5, air)); for (let i = 0; i < 40; i++) { const q = Math.random(); pluck(BELLS[12 - Math.floor(q * 9 + Math.random() * 3)], t + .4 + q * 3.4, .075 * (1 - q * .7), 1.3, air) }
   const n = ctx.createBufferSource(), b = n.buffer = ctx.createBuffer(1, ctx.sampleRate * 1.6, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1
   const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(2500, t); f.frequency.exponentialRampToValueAtTime(8500, t + 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .18); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5); n.connect(f).connect(g).connect(air); n.start(t)
+}
+
+/** where she is on the path; the music follows slowly */
+export function placeMusic(y) {
+  if (!ctx || Math.abs(y - heard) < .5) return
+  heard = y; const i = PLACE.findIndex(p => p[0] > y), b = PLACE.at(i < 0 ? -1 : i), a = PLACE[Math.max(0, (i < 0 ? PLACE.length : i) - 1)], t = b === a ? 0 : (y - a[0]) / (b[0] - a[0]); mood = a.map((v, k) => v + (b[k] - v) * t)
+  if (playing) out.gain.setTargetAtTime(mood[1], ctx.currentTime, 1.6)
 }
 
 export function toggleMusic(on) {
   if (!ctx && !on) return
   ready()
-  clearInterval(timer); out.gain.setTargetAtTime(on ? .5 : 0, ctx.currentTime, .15)
+  playing = on; clearInterval(timer); out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(on ? mood[1] : 0, ctx.currentTime, on ? .6 : .15)
   if (!on) return
   ctx.resume(); next = ctx.currentTime + .1
   timer = setInterval(() => {

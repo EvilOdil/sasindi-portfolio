@@ -1,19 +1,20 @@
-// The tour: left alone, the fairy flies on by herself, waiting at each stop, two seconds at a short card and up to six at a long one.
+// The tour: left alone, the fairy flies on by herself, waiting at each stop, a second and a half at a short card and up to four and a half at a long one.
 // At Home she stays far longer, so there is time to read and to press the button; after a while the star flies to that button too.
 // Scrolling, touching or reading a book holds her back; the button in the header stops her altogether.
 // At a card with a book a star flies from her hand to the book's button, which bursts into glints and glows for as long as she is there.
 import { icon } from './cards.js'
-import { glint, opening } from './opening.js'
+import { glint } from './glint.js'
+import { opening } from './opening.js'
 
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x))
-const HOME = 22, HINT = 6      // seconds: before she leaves Home by herself, and before the star points out the button there
+const HOME = 15, HINT = 4      // seconds: before she leaves Home by herself, and before the star points out the button there
 const LOST = 1.5, WAIT = .1, FLY = .75, BURST = .6   // seconds: before she goes on when left between two stops; then the star's start, flight and burst
 
-export function createTour({ cardAt, count, go, reading, handAt, still }) {
+export function createTour({ cardAt, linger, count, go, reading, handAt, still }) {
   const btn = $('#tour'), star = $('#star'), glints = Array.from({ length: 18 }, () => star.appendChild(glint()))
   let on = !still, waited = 0, lastY = scrollY, lastStop = 0, lit = null, since = 0, from = [0, 0], shown = -1, home = 0
-  const start = $('#home .btn'), need = i => { if (i === 0) return HOME; const c = cardAt(i); return c ? clamp(2 + (c.textContent.trim().split(/\s+/).length - 12) * .085, 2, 6) : LOST }
-  const label = () => { const t = on ? 'Pause the tour' : 'Play the tour'; btn.innerHTML = `<svg class="ring" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19.5" pathLength="1"/></svg>${icon(on ? 'pause' : 'play')}`; btn.title = t; btn.setAttribute('aria-label', t) }
+  const start = $('#home .btn'), need = i => { if (i === 0) return HOME; const c = cardAt(i); return c ? clamp(1.6 + (c.textContent.trim().split(/\s+/).length - 12) * .07, 1.6, 4.5) + linger(i) : LOST }
+  const label = () => { const t = on ? 'Pause the journey' : 'Play the journey'; btn.innerHTML = `<svg class="ring" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19.5" pathLength="1"/></svg>${icon(on ? 'pause' : 'play')}`; btn.title = t; btn.setAttribute('aria-label', t) }
   const set = v => { on = v; shown = -1; label() }
   btn.hidden = false; label()
   btn.onclick = () => { set(!on); if (on) { if (lastStop === count - 1) { waited = 0; go(0) } else waited = 99 } }

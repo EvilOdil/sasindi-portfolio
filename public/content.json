@@ -568,7 +568,7 @@
           "note": "Co-Chair, Mar 2024",
           "text": [
             "**Mathematics Day:** annual Pi Day celebration organized by the Mathematics Society of the University of Moratuwa.",
-            "**Mora Maths Orientation Program:** orientation program organized by the same society."
+            "**Mora Maths Orientation Program:** organized by the same society."
           ],
           "book": {
             "title": "Mathematics Society",
@@ -670,7 +670,7 @@
             ]
           },
           "text": [
-            "Developing a Vision Language Model approach to generate PCB layouts directly from circuit schematics, handling component placement and routing together in a single pass.",
+            "Developing a vision language model approach to generate PCB layouts directly from circuit schematics, handling component placement and routing together in a single pass.",
             "Built a custom standalone benchmarking pipeline based on recent literature.",
             "Gained experience in preprocessing noisy datasets, parameter efficient finetuning of VLMs, and reinforcement learning."
           ]
@@ -695,7 +695,7 @@
             }
           ],
           "text": [
-            "Developed a semantic segmentation model to detect and classify finegrained plant diseases from natural leaf photos and deployed it on an Android phone.",
+            "Developed a semantic segmentation model to detect and classify fine grained plant diseases from natural leaf photos and deployed it on an Android phone.",
             "Researched lightweight ViTs and CNNs, gaining experience with mobile encoders, structural reparameterization, and on device deployment."
           ]
         },
@@ -744,7 +744,7 @@
           ],
           "text": [
             "Explored whether parameter efficient finetuning methods designed for natural language models transfer to the vision domain.",
-            "Performed LoRA and AdaLoRA finetuning on a small Vision Language Model for document question answering and studied which parts of the model benefit most from adaptive rank allocation."
+            "Performed LoRA and AdaLoRA finetuning on a small vision language model for document question answering and studied which parts of the model benefit most from adaptive rank allocation."
           ]
         }
       ]
@@ -841,7 +841,7 @@
           "title": "AI Engineer Intern (Full Time)",
           "note": "TeaAI, Dec 2025 to Jul 2026",
           "logo": "teaai.png",
-          "text": "Researched and implemented deep learning models for finegrained classification and price forecasting. Applied classical image processing techniques where suitable. Built several projects end to end, from initial research to working pipelines, while following clean code and documentation practices.",
+          "text": "Researched and implemented deep learning models for fine grained classification and price forecasting. Applied classical image processing techniques where suitable. Built several projects end to end, from initial research to working pipelines, while following clean code and documentation practices.",
           "book": {
             "title": "Internship",
             "pages": [
@@ -888,7 +888,7 @@
       "place": "The terrace",
       "heading": {
         "title": "Be a part of my journey",
-        "page": "Contacts"
+        "page": "Contact"
       },
       "cards": [
         {

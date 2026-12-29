@@ -115,6 +115,7 @@ export async function createWorld(canvas, onProgress) {
 
   // ---- props inside the castle
   const rose = P.rose, book = P.book; rose.removeFromParent(); book.removeFromParent()
+  book.traverse(o => { const c = { leather: '#2c3a7a', page: '#fbf4e3', ink: '#b98a35' }[o.material?.name]; if (c) { o.material = o.material.clone(); o.material.color.set(c) } })   // the same blue and ivory as the book that opens on the page
   rose.position.set(2.7, 17.32, -236); rose.scale.setScalar(1.35)
   book.position.set(2.5, 17.35, -199.5); book.rotation.set(.45, 0, 0); book.scale.setScalar(1.35)
   const dome = new THREE.Mesh(new THREE.LatheGeometry([[.5, 0], [.5, .72], [.46, .92], [.34, 1.08], [.17, 1.17], [.001, 1.2]].map(p => new THREE.Vector2(...p)), 40), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.4);gl_FragColor=vec4(mix(vec3(.35,.12,.16),vec3(.75,.82,1.),f)*(f*.75+.03),1.);}' }))
@@ -150,6 +151,15 @@ export async function createWorld(canvas, onProgress) {
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), camP = new THREE.Vector3(), camL = new THREE.Vector3(); let first = true
   const mood = y => { let i = MOODS.findIndex(m => m[0] > y); if (i < 0) i = MOODS.length - 1; const a = MOODS[Math.max(0, i - 1)], b = MOODS[i], t = a === b ? 0 : sst(y, a[0], b[0]); const mix = k => v => v.copy(a[k]).lerp(b[k], t); mix(1)(U.uTop.value); mix(2)(U.uHor.value); U.uFog.value = lerp(a[3], b[3], t); key.color.copy(a[5]).lerp(b[5], t); hemi.color.copy(a[6]).lerp(b[6], t).lerp(C('#fff'), .35); renderer.toneMappingExposure = lerp(a[7], b[7], t) }
 
+  // the open hand: her forearm held out to the side and towards us with the palm up. In the model the palm faces her hip, so the whole forearm is aimed.
+  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), PALM = new THREE.Vector3(.1, -.24, -.085), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3()
+  const frameOf = (along, palm, out) => { v3.copy(along).normalize(); v4.copy(palm).addScaledVector(v3, -palm.dot(v3)).normalize(); return out.setFromRotationMatrix(m1.makeBasis(v3, v4, v5.crossVectors(v3, v4))) }
+  const REST = frameOf(PALM, new THREE.Vector3(-1, 0, 0), new THREE.Quaternion()).invert(), aim = new THREE.Vector3(), up = new THREE.Vector3(0, 1, -.35)
+  // a waving hand: forearm up, swaying, the palm turned to whoever she faces. s is 1 for her right hand, -1 for her left.
+  const RESTL = frameOf(new THREE.Vector3(-PALM.x, PALM.y, PALM.z), new THREE.Vector3(1, 0, 0), new THREE.Quaternion()).invert(), ahead = new THREE.Vector3(0, .08, -1)
+  const hail = (s, sway) => frameOf(aim.set(s * (.16 + .3 * sway), 1, -.12), ahead, q2).multiply(s > 0 ? REST : RESTL)
+  const offer = sw => frameOf(aim.set(.84, .1 + .02 * sw, -.5), up, q2).multiply(REST)
+
   function frame(dt, time, still) {
     const k = still ? 1 : 1 - Math.exp(-dt * 3.2), was = S.y
     S.y += (S.target - S.y) * k; const y = S.y
@@ -167,20 +177,27 @@ export async function createWorld(canvas, onProgress) {
     const fly = S.fly = lerp(S.fly || 0, moving, still ? 1 : 1 - Math.exp(-dt * 4)), sw = Math.sin(time * 1.3), hover = .27 + .045 * Math.sin(time * 1.9)
     her.rotation.order = 'YXZ'; her.rotation.x = -.34 * fly; her.rotation.z = .03 * sw * (1 - fly)
     P.legL.rotation.x = .04 + .05 * sw - .12 * fly; P.legR.rotation.x = .16 - .05 * sw - .22 * fly; P.shinL.rotation.x = -.16 - .06 * sw - .16 * fly; P.shinR.rotation.x = -.62 + .10 * sw - .10 * fly
-    const wave = S.wave || 0
-    P.armL.rotation.set(-.10 - .45 * fly, 0, -.24 - .06 * sw - .14 * S.ball); P.armR.rotation.set(-.10 - .45 * fly + wave * .2, 0, (.24 - .06 * sw + .14 * S.ball) * (1 - wave) + wave * 1.75)
-    P.foreL.rotation.set(.22, 0, -.22 - .05 * sw); P.foreR.rotation.set(.22 * (1 - wave), 0, (.22 - .05 * sw) * (1 - wave) + wave * (.75 + .28 * Math.sin(time * 6)))
+    const wave = S.wave || 0, bye = S.bye || 0, show = S.show || 0   // show: the waving arm comes down once to an open hand, and rests there
+    P.armL.rotation.set(-.10 - .45 * fly + bye * .2, 0, (-.24 - .06 * sw - .14 * S.ball) * (1 - bye) - bye * 1.75);   // bye: the other hand waves on once the links are up
+    P.armR.rotation.set(-.10 - .45 * fly + wave * .2 + show * .3, 0, lerp((.24 - .06 * sw + .14 * S.ball) * (1 - wave) + wave * 1.75, .6 + .015 * sw, show))
+    P.foreL.rotation.set(.22 * (1 - bye), 0, (-.22 - .05 * sw) * (1 - bye)); P.foreR.rotation.set(.22 * (1 - wave), 0, (.22 - .05 * sw) * (1 - wave))
+    if (wave > .002) P.foreR.quaternion.slerp(q1.copy(P.armR.quaternion).invert().multiply(hail(1, Math.sin(time * 4.6))), wave)
+    if (bye > .002) P.foreL.quaternion.slerp(q1.copy(P.armL.quaternion).invert().multiply(hail(-1, Math.sin(time * 4))), bye)
+    if (show > .002) P.foreR.quaternion.slerp(q1.copy(P.armR.quaternion).invert().multiply(offer(sw)), show)
+    // hand the twist about its own length on, a third to each joint down the forearm
+    for (const s of 'LR') { const f = P['fore' + s].quaternion, d = P['down' + s], a = 2 * Math.atan2(f.x * d.x + f.y * d.y + f.z * d.z, f.w), turn = Math.atan2(Math.sin(a), Math.cos(a)); f.multiply(q1.setFromAxisAngle(d, -turn)); P['turns' + s].forEach((t, i) => t.quaternion.setFromAxisAngle(d, turn * (i + 1) / 3)) }
     // reading: elbows in, forearms up, the book open between her hands
     const rd = S.reading += (S.read - S.reading) * (still ? 1 : 1 - Math.exp(-dt * 4.5)); S.glance *= Math.exp(-dt * 1.6)
     if (rd > .002) for (const [arm, fore, m] of [[P.armL, P.foreL, 1], [P.armR, P.foreR, -1]]) { arm.rotation.x = lerp(arm.rotation.x, .5, rd); arm.rotation.z = lerp(arm.rotation.z, -.12 * m, rd); fore.rotation.x = lerp(fore.rotation.x, .8, rd); fore.rotation.z = lerp(fore.rotation.z, .5 * m, rd) }
     held.visible = rd > .02; held.scale.setScalar(.62 * rd); held.position.set(0, 1.02 + .06 * rd, -.42); held.rotation.set(.5, Math.PI, 0)
     P.torso.rotation.set(.05 * sw, 0, 0)
     her.position.y += still ? .27 : hover
-    girl.head.rotation.set(-.34 * S.glance - .06 * rd + .02 * br + .22 * fly + .16 * sst(y, 301, 304) + S.look.y * .18 * (1 - moving), -S.look.x * .45 * (1 - moving) , .02 * br)
+    girl.head.rotation.set(-.34 * S.glance - .06 * rd + .02 * br + .22 * fly + .16 * sst(y, 301, 304) + S.look.y * .18 * (1 - moving), -S.look.x * .45 * (1 - moving) * (1 - show * .85) - (S.gaze || 0) * .34 + (show - (S.gaze || 0)) * .1,   // a glance at her hand, then straight at us
+      .02 * br)
     // the dress becomes a gown as the ballroom doors open
     const due = sst(y, 250, 256), ball = still || first ? due : S.ball + clamp(due - S.ball, -dt * .75, dt * .75); S.ball = ball; first = false;   // the twirl keeps its own time, however fast she arrives
     if (ball > 0 && ball < 1) her.rotation.y += ball * Math.PI * 2
-    girl.update(dt, time, { ball, ground: at(y, v2).y + .06, speed: Math.abs(S.speed), still: still || CALM, breeze: y < 150 ? 1 : y > 296 ? .8 : .12, happy: wave > .8 && Math.sin(time * .9) > .35 })
+    girl.update(dt, time, { ball, along: y, ground: at(y, v2).y + .06, speed: Math.abs(S.speed), still: still || CALM, breeze: y < 150 ? 1 : y > 296 ? .8 : .12, happy: wave > .8 && Math.sin(time * .9) > .35, smile: S.smile || 0 })
     shadow.position.copy(p).y = at(y, v2).y + .11; shadow.scale.setScalar(.8 + ball * .5)
     const fin = sst(y, 299, 304); key.position.copy(p).add(v2.set(y > 176 ? 2 - fin * .9 : -4, y > 176 ? 4 - fin * 1.6 : 6, 4)); hemi.intensity = 1.5 + fin * 1.3; key.target.position.copy(p); rim.position.copy(p).add(v2.set(2, 4, -5)); rim.target.position.copy(p); rim.color.copy(U.uHor.value).lerp(key.color, .5); rim.intensity = 1.9; key.intensity = 2.4 + .5 * fin; key.color.lerp(WARM, fin)
 
@@ -205,5 +222,7 @@ export async function createWorld(canvas, onProgress) {
   const ease = () => { const r = renderer.getPixelRatio(), least = Math.min(1, devicePixelRatio); if (r > least) { renderer.setPixelRatio(Math.max(least, r * .87)); size() } }
   // where the held book is on screen, in pixels
   const bookAt = () => { held.getWorldPosition(v1).project(cam); return [(v1.x + 1) / 2 * innerWidth, (1 - v1.y) / 2 * innerHeight] }
-  return { S, bookAt, at, girl, ease, cam, frame, forest, ready, renderer, composer }
+  // and just above her open palm
+  const handAt = () => { P.turnsR[2].localToWorld(v1.copy(PALM)); v1.y += .1; v1.project(cam); return [(v1.x + 1) / 2 * innerWidth, (1 - v1.y) / 2 * innerHeight] }
+  return { S, bookAt, handAt, at, girl, ease, cam, frame, forest, ready, renderer, composer }
 }

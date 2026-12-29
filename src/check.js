@@ -1,8 +1,8 @@
 // What content.json may hold. The server refuses to save anything that fails; tests/content.mjs runs it too.
-const IDS = ['home', 'about', 'experience', 'projects', 'skills', 'awards', 'contact']
-const link = { label: 's!', url: 'url!' }, book = { title: 's!', pages: [{ photo: 'photos', caption: 's', title: 's', text: 'text', links: [link] }] }
-const card = { side: 's!', portrait: 'photos', hello: 's', title: 's!', note: 's', text: 'text', logo: 'logos', list: [{ logo: 'logos', title: 's!', when: 's', text: 's' }], tags: ['s!'], button: link, links: [link], book }
-const SHAPE = { site: { name: 's!', owner: 's!', talk: link, github: 'url', linkedin: 'url', email: 's', cv: 'url' }, tagIcons: null, venues: [{ id: 's!', menu: 's!', place: 's!', heading: { title: 's!', text: 'text' }, cards: [card] }] }
+const IDS = ['home', 'about', 'university', 'extracurricular', 'projects', 'awards', 'experience', 'parttime', 'contact']
+const link = { label: 's!', page: 's', url: 'url!' }, book = { title: 's!', pages: [{ photo: 'photos', caption: 's', title: 's', text: 'text', links: [link] }] }
+const card = { side: 's!', portrait: 'photos', hello: 's', group: 's', title: 's!', short: 's', note: 's', text: 'text', logo: 'logos', list: [{ logo: 'logos', title: 's!', when: 's', text: 's', sub: [{ title: 's!', text: 's' }] }], tags: ['s!'], button: link, links: [link], book }
+const SHAPE = { site: { name: 's!', owner: 's!', github: 'url', linkedin: 'url', email: 's', cv: 'url' }, tagIcons: null, venues: [{ id: 's!', menu: 's!', place: 's!', heading: { title: 's!', page: 's', text: 'text' }, cards: [card] }] }
 const obj = v => v && typeof v === 'object' && !Array.isArray(v), str = v => typeof v === 'string'
 
 // exists(kind, file): is public/<kind>/<file> there

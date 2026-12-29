@@ -16,7 +16,8 @@
             portrait 'file' from  public/photos/ , a headshot in a gilt oval, with the hello line beside it
             note    a small gold line under the title
             text    a paragraph, or several: ['First.', 'Second.']
-            list    [{ title, when, text }]   a dated list; add  logo: 'file.png'  to show a small medallion
+            list    [{ title, when, text }]   a dated list; add  logo: 'file.png'  to show a small medallion,
+                    or  sub: [{ title, text }]  for an indented block of details under the line
             tags    ['PyTorch', 'Python']     little pills (their icons are set once, in tagIcons below)
             button  { label, url }            the big red button
             links   [{ label, url }]          underlined links; GitHub, LinkedIn, email and PDF links get their icon

@@ -45,12 +45,12 @@ function rows(o, k, { title, add, fresh, row, last }) {
     h('div', { className: 'acts' }, mark('up', `Move ${one} ${i + 1} up`, () => move(a, i, -1), { disabled: !i }), mark('down', `Move ${one} ${i + 1} down`, () => move(a, i, 1), { disabled: i === a.length - 1 }), mark('del', `Delete ${one} ${i + 1}`, () => change(() => { a.splice(i, 1); if (!a.length && !last) delete o[k] }))))),
   btn(add, e => { const spot = [...document.querySelectorAll('.rows > button')].indexOf(e.currentTarget); change(() => (o[k] ??= []).push(fresh())); const f = document.querySelectorAll('.rows > button')[spot]?.previousElementSibling; f?.scrollIntoView({ block: 'nearest' }); $('input, textarea, .pick', f)?.focus() }, 'quiet'))
 }
-const linkRow = x => [field(x, 'label', 'Words', { need: true }), field(x, 'url', 'Goes to', { need: true, hint: '' })]
+const linkRow = x => [field(x, 'label', 'Words', { need: true }), field(x, 'page', 'Words in the quick view, if different'), field(x, 'url', 'Goes to', { need: true, hint: '' })]
 
 function cardForm(c) {
   return [
     h('div', { className: 'two' }, image(c, 'logo', 'logos', 'Logo'), image(c, 'portrait', 'photos', 'Portrait'), h('div', { className: 'field' }, h('span', { className: 'label' }, 'Side of the screen'), h('div', { className: 'seg' }, ['left', 'right'].map(s => btn(s === 'left' ? 'Left' : 'Right', () => change(() => { c.side = s }), '', { 'aria-pressed': String(c.side === s) }))))),
-    field(c, 'title', 'Title', { need: true }), field(c, 'hello', 'Small line above the title'), field(c, 'note', 'Gold line under the title'),
+    field(c, 'title', 'Title', { need: true }), field(c, 'short', 'Short name for the bottom bar'), field(c, 'group', 'Heading above it, if not the page’s own'), field(c, 'hello', 'Small line above the title'), field(c, 'note', 'Gold line under the title'),
     field(c, 'text', 'Text', { area: true, hint: 'Leave an empty line to start a new paragraph. **bold** and [a link](https://…) work anywhere.' }),
     rows(c, 'list', { title: 'List', add: 'Add a list line', fresh: () => ({ title: 'New line' }), row: x => [h('div', { className: 'with' }, imageButton(x.logo, 'logos', 'Logo', f => change(() => put(x, 'logo', f))), field(x, 'title', 'Title', { need: true })), field(x, 'when', 'When'), field(x, 'text', 'Text'), rows(x, 'sub', { title: 'Details under this line', add: 'Add a detail', fresh: () => ({ title: 'New detail' }), row: y => [field(y, 'title', 'Title', { need: true }), field(y, 'text', 'Text')] })] }),
     rows(c, 'tags', { title: 'Pills', add: 'Add a pill', fresh: () => 'New', row: (t, i, a) => h('div', { className: 'with' }, imageButton(C.tagIcons[t], 'logos', `Icon for ${t}`, f => change(() => put(C.tagIcons, a[i], f)), true), field(a, i, 'Words', { need: true, onset: () => { const n = a[i]; if (n !== t && C.tagIcons[t] && !C.tagIcons[n]) { C.tagIcons[n] = C.tagIcons[t]; render() } } })) }),
@@ -58,7 +58,7 @@ function cardForm(c) {
     h('fieldset', { className: 'rows' }, h('legend', {}, 'Red button'), c.button ? h('div', { className: 'row' }, h('div', { className: 'in' }, linkRow(c.button)), h('div', { className: 'acts' }, mark('del', 'Delete the button', () => change(() => { delete c.button })))) : btn('Add a red button', () => change(() => { c.button = { label: 'Read more', url: 'https://' } }), 'quiet')),
     h('fieldset', { className: 'rows' }, h('legend', {}, 'Book'), c.book ? [
       field(c.book, 'title', 'Title on the cover', { need: true }),
-      rows(c.book, 'pages', { title: 'Pages', add: 'Add a page', last: true, fresh: () => ({ title: 'New page' }), row: (p, i) => [h('b', {}, `Page ${i + 1}`), image(p, 'photo', 'photos', 'Picture'), field(p, 'caption', 'Caption under the picture'), field(p, 'title', 'Title'), field(p, 'text', 'Text', { area: true }), rows(p, 'links', { title: 'Links on this page', add: 'Add a link', fresh: () => ({ label: 'View on GitHub', url: 'https://github.com/' }), row: linkRow })] }),
+      rows(c.book, 'pages', { title: 'Pages', add: 'Add a page', last: true, fresh: () => ({ title: 'New page' }), row: (p, i) => [h('b', {}, `Page ${i + 1}`), image(p, 'photo', 'photos', 'Picture'), field(p, 'caption', 'What the picture shows (not printed, read out by screen readers)'), field(p, 'title', 'Title'), field(p, 'text', 'Text', { area: true }), rows(p, 'links', { title: 'Links on this page', add: 'Add a link', fresh: () => ({ label: 'View on GitHub', url: 'https://github.com/' }), row: linkRow })] }),
       h('div', { className: 'pair' }, btn('Open the book', e => openBook(c.book, e.currentTarget, null), 'quiet', { disabled: !c.book.pages.length }), btn('Delete the book', () => change(() => { delete c.book }), 'quiet danger')),
     ] : btn('Add a book', () => change(() => { c.book = { title: c.title, pages: [{ title: 'New page' }] } }), 'quiet')),
   ]
@@ -74,7 +74,7 @@ function holder(c, i) {
   return el
 }
 function canvas() {
-  if (at === 'site') return h('div', { className: 'form glass' }, h('h2', {}, 'Name and links'), field(C.site, 'name', 'Name in the menu bar', { need: true }), field(C.site, 'owner', 'Full name, written inside every book', { need: true }), h('div', { className: 'pair' }, field(C.site.talk, 'label', 'Red menu button', { need: true }), field(C.site.talk, 'url', 'Goes to', { need: true })), field(C.site, 'github', 'GitHub address'), field(C.site, 'linkedin', 'LinkedIn address'), field(C.site, 'email', 'Email'), field(C.site, 'cv', 'CV address'))
+  if (at === 'site') return h('div', { className: 'form glass' }, h('h2', {}, 'Name and links'), field(C.site, 'name', 'Name in the menu bar', { need: true }), field(C.site, 'owner', 'Full name, written inside every book', { need: true }), field(C.site, 'github', 'GitHub address'), field(C.site, 'linkedin', 'LinkedIn address'), field(C.site, 'email', 'Email'), field(C.site, 'cv', 'CV address'))
   const v = C.venues[at]
   return h('div', {}, h('div', { className: 'form glass place' }, h('div', { className: 'pair' }, field(v, 'menu', 'Name in the menu', { need: true }), field(v, 'place', 'Name of the place (not shown on the site)', { need: true })), v.heading && h('div', { className: 'pair' }, field(v.heading, 'title', 'Heading', { need: true }), field(v.heading, 'text', 'Line under the heading'))),
     h('div', { className: 'heading', innerHTML: headHTML(v.heading) }),

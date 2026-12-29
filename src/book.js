@@ -1,6 +1,6 @@
 // The storybook: the fairy holds it up, it grows out of her hands, and its leaves turn in 3D.
 import { icon, pageHTML, esc } from './cards.js'
-import { glint as speck } from './opening.js'
+import { glint as speck } from './glint.js'
 
 const dlg = document.querySelector('#reader'), $ = s => dlg.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 900px)')

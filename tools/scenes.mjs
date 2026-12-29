@@ -1,0 +1,20 @@
+// node tools/scenes.mjs   Paints the two pictures of the West Wing (public/world/scenes.webp, side by side): the village at dusk and the mountain beyond the terrace, photographed in the world itself and gone over with a broad brush. Needs npm run dev -- --port 5173, and sharp. Run it again after changing either place.
+import { chromium } from 'playwright'
+import sharp from 'sharp'
+const W = 640, H = 1092, SITE = process.env.SITE || 'http://localhost:5173/'
+const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: W, height: H } })
+p.on('pageerror', e => console.log(String(e)))
+await p.addInitScript(() => { let w; Object.defineProperty(window, 'W', { get: () => w, set: v => { window.paint = v.composer.render.bind(v.composer); v.composer.render = () => {}; w = v } }) })
+p.on('console', m => m.type() === 'error' && console.log(m.text().slice(0, 900)));await p.goto(SITE); await p.waitForSelector('#enter:not([hidden])', { timeout: 20000 }); await p.mouse.click(W / 2, H - 30); await p.waitForFunction(() => window.W, null, { timeout: 80000 })
+await p.evaluate(async () => { await Promise.all([W.forest, W.ready]); window.requestAnimationFrame = () => 0; document.querySelector('#loader')?.remove(); document.body.insertAdjacentHTML('beforeend', '<style>body *:not(canvas):not(:has(canvas)){visibility:hidden!important}#world{filter:none!important;scale:none!important}</style>') })
+// a brush: round and soft. About each spot lie eight petals of colour; the calmest ones count most, so edges stay clear and all between them melts together
+const brush = (d, w, h, r) => { const o = Buffer.alloc(w * h * 3), at = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = Math.hypot(i, j); if (q > r + .3) continue; const g = Math.exp(-q * q / (r * r * .5)), a = Math.atan2(j, i); at.push([i, j, Array.from({ length: 8 }, (_, k) => q ? g * Math.max(0, Math.cos(a - k * Math.PI / 4)) ** 6 : g * .2)]) }
+  const N = new Float64Array(8), M = new Float64Array(8), V = new Float64Array(8), C = new Float64Array(24)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { N.fill(0); M.fill(0); V.fill(0); C.fill(0); for (const [i, j, g] of at) { const q = (Math.min(h - 1, Math.max(0, y + j)) * w + Math.min(w - 1, Math.max(0, x + i))) * 3, a = d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11; for (let k = 0; k < 8; k++) { const s = g[k]; if (s < .002) continue; N[k] += s; M[k] += s * a; V[k] += s * a * a; C[k * 3] += s * d[q]; C[k * 3 + 1] += s * d[q + 1]; C[k * 3 + 2] += s * d[q + 2] } }
+    let t = 0, c = [0, 0, 0]; for (let k = 0; k < 8; k++) { const v = V[k] / N[k] - (M[k] / N[k]) ** 2, s = 1 / (1 + Math.max(0, v) * .25) ** 3; t += s; for (let e = 0; e < 3; e++) c[e] += s * C[k * 3 + e] / N[k] } o.set(c.map(v => Math.round(v / t)), (y * w + x) * 3) } return o }
+const pics = []
+for (const [y, from, to, fov] of [[0, [-1.2, 3.1, 9], [1.2, 9.2, -60], 50], [306, [4, 24, -322], [40, 42, -507], 44]]) {
+  await p.evaluate(({ y, from, to, fov }) => { const { S, cam, frame, girl } = window.W; S.lamps = 1; let t = 50; for (let i = 0; i < (y ? 190 : 16); i++) { S.y = S.target = y; frame(.05, t += .05, false) } let her = girl.head; while (her.parent.type !== 'Scene') her = her.parent; her.visible = girl.group.visible = girl.dust.visible = girl.wand.points.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(...from); cam.lookAt(...to); cam.updateMatrixWorld(); window.paint(.016) }, { y, from, to, fov })
+  const d = await sharp(await p.screenshot()).resize(W, H).removeAlpha().raw().toBuffer(); pics.push(brush(brush(d, W, H, 6), W, H, 3)) }
+await b.close()
+await sharp({ create: { width: W * 2, height: H, channels: 3, background: '#000' } }).composite(pics.map((input, i) => ({ input, raw: { width: W, height: H, channels: 3 }, left: i * W, top: 0 }))).webp({ quality: 86, effort: 6 }).toFile(new URL('../public/world/scenes.webp', import.meta.url).pathname)

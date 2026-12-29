@@ -26,12 +26,12 @@ const STAGES = [
   { from: 34, to: 45, is: [.67, .57, .80, 0, 1.12, .75, .15, 0, 0, 0] },                    // school
   { from: 51, to: 62, is: [.77, .71, .52, 0, 1.08, .85, .32, 0, 0, .05], light: true },     // university
   { from: 66, to: 76, is: [.79, .74, .48, 0, 1.06, .85, .38, 0, 0, .05] },                  // contests
-  { from: 109, to: 113, is: [.82, .78, .42, 0, 1.04, .88, .45, 0, 0, .05] },                // events hosted
+  { from: 118.5, to: 123, is: [.82, .78, .42, 0, 1.04, .88, .45, 0, 0, .05] },                // events hosted
   { from: 150.5, to: 155.5, is: [.92, .92, .16, 0, 1.02, 1, .85, 0, 0, .12], light: true }, // the last event chaired: fuller, all her veins, the lower pair spread
   { from: 163, to: 171, is: [1.02, 1.03, 0, .22, 1, 1, 1, 0, 0, .2], light: true },        // the last position held: grown, with pointed tips
   { from: 174, to: 181, is: [1.02, 1.03, 0, .22, 1, 1, 1, .3, 0, .3] },                    // projects: the first lace
   { from: 197, to: 206, is: [1.05, 1.07, 0, .32, 1, 1, 1, 1, 0, .75], light: true },       // the last projects: full lace and a pearl sheen
-  { from: 212, to: 221, is: [1.05, 1.07, 0, .34, 1, 1, 1, 1, 1, .75], light: true },      // awards: the gold edge
+  { from: 208, to: 217.5, is: [1.05, 1.07, 0, .34, 1, 1, 1, 1, 1, .75], light: true },      // awards: the gold edge
   { from: 249, to: 257, is: [1.06, 1.08, 0, .48, 1, 1, 1, 1, 1, .75] },                  // experience, together with the gown
   { from: 261, to: 269, is: [1.10, 1.17, 0, .88, 1, 1, 1, 1, 1, .85], light: true },       // the end of experience: long tips on both pairs
   { from: 286, to: 300, is: [1.12, 1.19, 0, 1, 1, 1, 1, 1, 1, 1], light: true },           // the terrace

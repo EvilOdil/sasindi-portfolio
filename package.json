@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^6.0.0",
-    "@fontsource/im-fell-french-canon": "^6.0.0",
     "@fontsource/milonga": "^6.0.0",
     "@fontsource/monsieur-la-doulaise": "^6.0.0",
     "three": "^0.188.0"

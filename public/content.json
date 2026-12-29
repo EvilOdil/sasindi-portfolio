@@ -320,7 +320,7 @@
           }
         },
         {
-          "side": "left",
+          "side": "right",
           "group": "Events Hosted",
           "title": "Gavel Club",
           "short": "Gavel Club Events",
@@ -361,7 +361,7 @@
           }
         },
         {
-          "side": "right",
+          "side": "left",
           "group": "Events Hosted",
           "title": "Electronic Club",
           "short": "Electronic Club Events",
@@ -420,7 +420,7 @@
           }
         },
         {
-          "side": "left",
+          "side": "right",
           "group": "Events Hosted",
           "title": "University of Moratuwa",
           "short": "University Events",
@@ -444,7 +444,7 @@
           }
         },
         {
-          "side": "right",
+          "side": "left",
           "group": "Events Hosted",
           "title": "Engineering Research Unit",
           "short": "MERCon",
@@ -585,7 +585,7 @@
           }
         },
         {
-          "side": "left",
+          "side": "right",
           "group": "Positions Held",
           "title": "Vice President of Education",
           "short": "Gavel Club",
@@ -616,7 +616,7 @@
           }
         },
         {
-          "side": "right",
+          "side": "left",
           "group": "Positions Held",
           "title": "Vice President of Education",
           "short": "Mora Maths",

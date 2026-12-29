@@ -28,7 +28,7 @@ $('#links').innerHTML = [['cv', 'Download CV', site.cv], ['linkedin', 'LinkedIn'
   .filter(l => l[2]).map(([i, t, u]) => `<a class="round" href="${esc(u)}" ${where(u)} aria-label="${t}" title="${t}">${icon(i)}</a>`).join('')
 $('#sections').innerHTML = stops.filter(s => !s.step).map(s => `<section id="${s.id}" tabindex="-1" aria-label="${esc(s.menu)}"${s.heading ? ` class="hung${s.cards.length < 2 && s.id !== 'contact' ? ' solo' : ''}${s.part && !s.lead ? ' part' : ''}${s.only ? ' only' : ''}${s.step === 0 && s.cards.length > 1 ? ' steps' : ''}"` : ''}>${headHTML(s.heading)}<div class="cols">${['left', 'right'].map(side => `<div class="col ${side}">${s.cards.map((c, i) => (c.side === 'right' ? 'right' : 'left') === side ? cardHTML(c, i, s) : '').join('')}</div>`).join('')}</div></section>`).join('')
 // beside "Follow my journey", in words, the way to everything on one page
-{ const go = $('#home .btn'), row = document.createElement('div'); if (go) { row.className = 'ways'; go.replaceWith(row); row.append(go); row.insertAdjacentHTML('beforeend', `<button type="button" id="quick">${icon('cards')}Quick view</button>`) } }
+{ const go = $('#home .btn'), row = document.createElement('div'); if (go) { row.className = 'ways'; go.replaceWith(row); row.append(go); go.insertAdjacentHTML('afterbegin', icon('wand')); row.insertAdjacentHTML('beforeend', `<button type="button" id="quick">${icon('cards')}Quick view</button>`) } }
 const sections = stops.map(s => $('#' + (s.host || s.id))), panels = [...new Set(sections)], links = stops.map(s => $(`nav a[href="#${s.part || s.id}"]`))
 let world = null
 // cards arrive one by one, a row at a time: left, right, left, right

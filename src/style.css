@@ -116,6 +116,8 @@ h1 { font-size: clamp(1.9rem, min(2.7vw, 5vh), 2.55rem) } h2 { font-size: 2.05re
 .portrait { position: relative; flex: none; height: clamp(120px, 22vh, 184px); aspect-ratio: 4 / 5; border-radius: 50%; padding: 5px; background: conic-gradient(from 210deg, #8a5f22, #ffeebc 14%, #d9a648 30%, #7d5420 46%, #ffe9ae 62%, #c48f38 80%, #8a5f22); box-shadow: 0 8px 24px rgb(8 10 30 / .5), 0 0 26px rgb(255 206 110 / .32), inset 0 0 0 1px #fff3cf88 }
 .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 1.5px #5e3c12 }
 .card .btn { margin-top: 16px }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px } .card .ways .btn { margin: 0 } #quick { display: inline-flex; align-items: center; gap: 8px; padding: 10px 17px 10px 14px; border-radius: 99px; font-weight: 600; white-space: nowrap; color: var(--gold); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .5); transition: background .15s } #quick:hover { background: rgb(255 246 224 / .12) } #quick svg { width: 18px; height: 18px } .plain #quick { display: none }
+@media (min-width: 901px) and (max-width: 1420px) { .ways { gap: 7px } .card .ways .btn { padding: 9px 15px } #quick { padding: 8px 12px 8px 10px; gap: 6px } }
 dt { font-weight: 700 } dt span { margin-left: 6px } dl > div + div { margin-top: 10px }
 .member { display: grid; grid-template-columns: auto 1fr; column-gap: 13px; line-height: 1.25 } .member .crest { grid-row: span 2; width: 42px; height: 42px; padding: 5px } .member dt { align-self: end }
 .tags { display: flex; flex-wrap: wrap; gap: 7px } .tags li { padding: 3px 12px; border-radius: 99px; background: rgb(255 246 224 / .12); box-shadow: inset 0 0 0 1px rgb(255 233 191 / .22); font-weight: 500 }
@@ -261,6 +263,7 @@ body:not(.plain) main #contact.cast .card { visibility: visible }
   #reader { --ph: min(62svh, 118vw); --pw: calc(var(--ph) * .72) } .book { width: var(--pw) } .book.shut { transform: rotateX(7deg) } .board, .leaf { left: 0; width: 100% } .board { left: 0 } .stage { bottom: 82px }
   .prev, .next, .shutbtn { bottom: 18px } .prev { right: auto; left: 20px } .next { left: 84px } .shutbtn { left: auto; right: 20px } .count { bottom: 30px; pointer-events: none }
 }
+@media (max-width: 480px) { .ways { gap: 7px; flex-wrap: nowrap } .card .ways .btn { padding: 10px 14px; font-size: .94rem; white-space: nowrap } #quick { padding: 9px 13px; font-size: .94rem } #quick svg { display: none } }
 /* narrow phones: more room for a long name between the logo and the book */
 @media (max-width: 430px) { .hung .card .top { gap: 10px } .hung .card .top .crest { width: 48px; height: 48px } .hung .card h3 { font-size: 1.2rem } .hung .card .tome { width: 44px; height: 44px } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important } }

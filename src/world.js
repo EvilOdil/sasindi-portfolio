@@ -10,6 +10,7 @@ import { createDoor, createTrough, createUrns } from './doors.js'
 import { createGlass } from './glass.js'
 import { createColumns } from './columns.js'
 import { createFlowers, BEDS } from './flowers.js'
+import { createLamps, oldLamps } from './lamps.js'
 import { tidy } from './tidy.js'
 import { createNature } from './nature.js'
 import { BOARDS, createDetails } from './details.js'
@@ -182,7 +183,8 @@ export async function createWorld(canvas, onProgress) {
   const outside = new THREE.Group(), inside = new THREE.Group(); scene.add(outside, inside)
   const nature = createNature({ U, SKY, DECL, land, light: lights, stones, turf, bark, sprig, shown, mobile: MOBILE })
   // the big blank boards of the shops go too; details.js hangs small ones
-  tidy(ext.scene, BOARDS.map(([x, h, z]) => ({ z: [-z - .6, -z + .6], piece: ({ mid, size }) => Math.hypot(mid[0] - x, mid[1] - h, mid[2] - z) < .15 && Math.max(...size) < 1.1 && 'drop' })))
+  const LIT = extData.lights.filter(l => l[6] === 1.5 || l[6] === 1 && l[7] === 'village'), TERRACE = Array.from({ length: 8 }, (_, i) => [-Math.cos(i * Math.PI / 7) * 13.6, 304 + Math.sin(i * Math.PI / 7) * 13.6])      // every lamp whose head lamps.js makes anew
+  tidy(ext.scene, oldLamps(LIT.filter(l => l[1] < 76)).concat(BOARDS.map(([x, h, z]) => ({ z: [-z - .6, -z + .6], piece: ({ mid, size }) => Math.hypot(mid[0] - x, mid[1] - h, mid[2] - z) < .15 && Math.max(...size) < 1.1 && 'drop' }))))
   outside.add(settle(ext.scene, matE), nature.root)
 
   // ---- candle and lantern glows
@@ -194,8 +196,9 @@ export async function createWorld(canvas, onProgress) {
     p.frustumCulled = false; return p
   }
   const allPts = []
-  const glows = (L) => { const p = dots(L.length, 'gl_FragColor=vec4(vC.rgb*texture2D(map,gl_PointCoord).a,1.);', `attribute vec4 gl;${LAMP}void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z;float fl=.86+.1*sin(uTime*7.+position.x*9.+position.z*5.)+.06*sin(uTime*17.+position.z*13.);float lies=-position.z,past=uFront-lies,on=1.;float mine=due(position.x,lies);float big=1.;if(mine>0.){float lit=smoothstep(mine-1.9,mine-.3,uFront),now=exp(-pow((uFront-mine)/1.7,2.));on=.03+1.12*lit+.55*now;big=1.+.25*lit+.45*now;}else if(lies>180.&&lies<216.3)on=.42+.62*smoothstep(-10.6,-6.6,past)+.25*exp(-pow((past+5.6)/2.6,2.));vC=vec4(gl.rgb*fl*on*.62*smoothstep(.6,2.5,d),1.);gl_Position=projectionMatrix*m;gl_PointSize=position.y<-10.&&cameraPosition.z>-294.?0.:min(gl.w*big*uPx*1.25/max(d,.1),uPx*.55);}`, THREE.AdditiveBlending, { gl: L.flatMap(l => [l[3], l[4], l[5], l[6]]) }); L.forEach((l, i) => p.geometry.attributes.position.setXYZ(i, l[0], l[2], -l[1])); allPts.push(p); return p }
-  outside.add(glows(extData.lights.map(l => { const c = CROSS.find(c => Math.abs(l[1] - c[0]) < .1 && Math.abs(l[0] - c[1]) < .7); return c ? [2 * c[2] - l[0], ...l.slice(1)] : l }).filter(([x, y, z]) => !(y > 176.6 && z > 10 && z < 28.6 && Math.abs(x) < (y > 216 ? 17 : 12.6)))))
+  const glows = (L) => { const p = dots(L.length, 'gl_FragColor=vec4(vC.rgb*texture2D(map,gl_PointCoord).a,1.);', `attribute vec4 gl;${LAMP}void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z;float fl=.86+.1*sin(uTime*7.+position.x*9.+position.z*5.)+.06*sin(uTime*17.+position.z*13.);float lies=-position.z,past=uFront-lies,on=1.;float mine=due(position.x,lies);float big=1.;if(mine>0.){float lit=smoothstep(mine-1.9,mine-.3,uFront),now=exp(-pow((uFront-mine)/1.7,2.));on=.03+1.12*lit+.55*now;big=1.+.25*lit+.45*now;}else if(lies>180.&&lies<216.3)on=.42+.62*smoothstep(-10.6,-6.6,past)+.25*exp(-pow((past+5.6)/2.6,2.));vC=vec4(gl.rgb*fl*on*(abs(gl.w-1.5)<.01||position.z>-76.&&gl.w<1.01?.30:.62)*smoothstep(.6,2.5,d),1.);gl_Position=projectionMatrix*m;gl_PointSize=position.y<-10.&&cameraPosition.z>-294.?0.:min(gl.w*big*uPx*1.25/max(d,.1),uPx*.55);}`, THREE.AdditiveBlending, { gl: L.flatMap(l => [l[3], l[4], l[5], l[6]]) }); L.forEach((l, i) => p.geometry.attributes.position.setXYZ(i, l[0], l[2], -l[1])); allPts.push(p); return p }
+  const LIGHTS = extData.lights.map(l => { const c = CROSS.find(c => Math.abs(l[1] - c[0]) < .1 && Math.abs(l[0] - c[1]) < .7); return c ? [2 * c[2] - l[0], ...l.slice(1)] : l })
+  outside.add(glows(LIGHTS.filter(([x, y, z]) => !(y > 176.6 && z > 10 && z < 28.6 && Math.abs(x) < (y > 216 ? 17 : 12.6)))))
 
   // ---- weather that follows her: petals, snow, then candle dust
   const N = MOBILE ? 420 : 900, seeds = Array.from({ length: N * 4 }, Math.random)
@@ -237,7 +240,7 @@ export async function createWorld(canvas, onProgress) {
     const wax = paint(new THREE.CylinderGeometry(.034, .036, .22, 8).translate(0, 1.76, 0), y => y > 1.8 ? [1.5, 1.15, .7] : [.8, .6, .36]), flame = paint(new THREE.SphereGeometry(.022, 8, 6).scale(1, 2.2, 1).translate(0, 1.93, 0), () => [5, 3.4, 1.5])
     for (const [x, y] of LAMPS) { const o = new THREE.Group(); o.position.set(x, 16, -y); for (const a of [0, 2, 4]) for (const g of [wax, flame]) { const c = new THREE.Mesh(g, m); c.position.set(Math.cos(a) * .12, 0, -Math.sin(a) * .12); o.add(c) } inside.add(o) } }
   const doors = [createDoor({ half: 2.2, spring: 4.4, z: -247.55, from: 246.95, to: 249.85 }), createDoor({ half: 3, spring: 5, z: -294.45, from: 293.95, to: 295.3, open: true })], glass = createGlass(), URNS = [[-5.5, 298.5], [5.5, 298.5], [-5.5, 303], [5.5, 303]]; inside.add(...doors, glass, createTrough([0, -304]), createUrns(URNS))
-  const flowers = createFlowers({ list: blooms, material: nature.material, sprig, uTime: U.uTime, glow: nature.glow, climb: nature.climb, lift: (x, y) => y < 300 && y > 296 ? 0 : y < 296 ? .4 : Math.hypot(x, y - 304) > 11.1 && y > 304.6 ? .4 : 0, mobile: MOBILE }), columns = createColumns(marble); outside.add(flowers.outside); inside.add(flowers.inside, columns)
+  const flowers = createFlowers({ list: blooms, material: nature.material, sprig, uTime: U.uTime, glow: nature.glow, climb: nature.climb, lift: (x, y) => y < 300 && y > 296 ? 0 : y < 296 ? .4 : Math.hypot(x, y - 304) > 11.1 && y > 304.6 ? .4 : 0, mobile: MOBILE }), columns = createColumns(marble), lamps = createLamps({ outdoor: LIGHTS, terrace: TERRACE.map(p => Math.hypot(Math.abs(p[0]) - ASIDE[0], p[1] - ASIDE[1]) < .3 ? [Math.sign(p[0]) * ASIDE[2], ASIDE[3]] : p), material: nature.material, due: LAMP }); outside.add(flowers.outside, lamps.outside); inside.add(flowers.inside, columns, lamps.inside)
   const trail = createTrail([0, -300], dots, glowTex, glint()); allPts.push(trail.lamps)
   inside.add(createHills([0, -300], MOODS.at(-1)[2], MOBILE, trail), trail.root)
   const gate = createGate(nature.material, glowTex); outside.add(gate.root); inside.add(gate.beam); scene.add(gate.air)
@@ -269,14 +272,14 @@ export async function createWorld(canvas, onProgress) {
   inside.visible = false
 
   let floor = null, arrived = false
-  const forest = beyond.then(g => { tidy(g.scene, CROSS.map(([y, x, mid]) => ({ z: [y - .5, y + .5], piece: p => Math.abs(p.mid[2] + y) < .02 && Math.abs(p.mid[0] - x) < .6 && Math.max(p.size[0], p.size[2]) < .6 && { turn: [mid, -y] } })).concat({ z: [163.4, 171.6], piece: ({ min, max, mid, size }) => BEDS.some(([x, y]) => Math.hypot(mid[0] - x, mid[2] + y) < 1.05) && mid[1] > 16.06 && max[1] < 18.3 && Math.max(...size) < 2 && 'drop' })); outside.add(settle(g.scene, matB)); arrived = true })
+  const forest = beyond.then(g => { tidy(g.scene, oldLamps(LIT.filter(l => l[1] > 76)).concat(CROSS.map(([y, x, mid]) => ({ z: [y - .5, y + .5], piece: p => Math.abs(p.mid[2] + y) < .02 && Math.abs(p.mid[0] - x) < .6 && Math.max(p.size[0], p.size[2]) < .6 && { turn: [mid, -y] } })).concat({ z: [163.4, 171.6], piece: ({ min, max, mid, size }) => BEDS.some(([x, y]) => Math.hypot(mid[0] - x, mid[2] + y) < 1.05) && mid[1] > 16.06 && max[1] < 18.3 && Math.max(...size) < 2 && 'drop' }))); outside.add(settle(g.scene, matB)); arrived = true })
   const ready = interior.then(([g, intData]) => {
     // the stiff curtains at the ballroom's two doors make way for those of doors.js, and the bushes along the balustrade, which stood on the bare floor, are lifted into its trough
     const curtain = (from, to) => ({ min, max, size }) => { const a = Math.min(Math.abs(min[0]), Math.abs(max[0])), b = Math.max(Math.abs(min[0]), Math.abs(max[0])); return min[0] * max[0] > 0 && a > from - .1 && b < to + .1 && (size[1] > 9 || (size[1] < .5 && min[1] > 18.9 && max[1] < 19.8 && size[0] > .4)) && 'drop' }
     // the two thin gold outlines on the wall either side of the way out: bars and the knobs at their corners
     const bare = ({ mid, size }) => { const x = Math.abs(mid[0]), flat = size[1] < .2 && Math.min(Math.abs(mid[1] - 17), Math.abs(mid[1] - 24)) < .1, tall = size[1] > 6.8 && size[1] < 7.3 && size[0] < .2; return x > 5.1 && x < 6.9 && size[0] < 1.8 && size[2] < .2 && (flat || tall) && 'drop' }
     // the lectern goes as well: it stood where the cards of the library hang
-    tidy(g.scene, [{ z: [198.8, 200.2], piece: ({ min, max, mid, size }) => Math.hypot(mid[0] - 2.5, mid[2] + 199.5) < .2 && min[1] > 15.9 && max[1] < 17.4 && size[0] < 1.1 && size[2] < 1.1 && size[1] > .3 && 'drop' },
+    tidy(g.scene, [...oldLamps(TERRACE.map(([x, y]) => [x, y, 18.62, 1, 1, 1, 1.5])), { z: [198.8, 200.2], piece: ({ min, max, mid, size }) => Math.hypot(mid[0] - 2.5, mid[2] + 199.5) < .2 && min[1] > 15.9 && max[1] < 17.4 && size[0] < 1.1 && size[2] < 1.1 && size[1] > .3 && 'drop' },
       { z: [249.3, 249.79], piece: curtain(1.1, 3.4) }, { z: [293.5, 293.97], piece: curtain(1.9, 4.2) }, { z: [293.8, 294.1], piece: bare },
       // and the rays of gold high over that door
       { z: [293.4, 294.1], piece: ({ mid, size }) => { const r = Math.hypot(mid[0], mid[1] - 28); return r > .8 && r < 2.6 && Math.max(...size) < 1.6 && 'drop' } },

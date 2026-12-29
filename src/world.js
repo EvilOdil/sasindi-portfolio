@@ -66,8 +66,8 @@ export async function createWorld(canvas, onProgress) {
   // ---- shared atmosphere
   const U = { uTop: { value: C('#fff') }, uHor: { value: C('#fff') }, uFog: { value: .01 }, uTint: { value: C('#fff') }, uSun: { value: new THREE.Vector3(-.62, .38, -.6).normalize() }, uNight: { value: 0 }, uTime: { value: 0 }, uFront: { value: 0 } }      // uFront: the farthest she has been; the lamps of the forest and the candles of the library wake as she comes to them, and stay awake
   const SKY = `vec3 skyCol(vec3 d){float h=clamp(d.y,0.,1.);vec3 c=mix(uHor,uTop,pow(h,.52));float s=max(dot(d,uSun),0.);return c+(1.-uNight)*uHor*(pow(s,6.)*.35+pow(s,90.)*.8);}`
-  // every lamp out of doors belongs to one card and lights up as that card comes: the single ones of the forest in turn, then those that stand in pairs on the bridge one by one, on the side of their card; in the court all the left ones come with the first position held and all the right ones with the second. x and metres along the path in, how far she has to be out (the stops in main.js); -1 where there is no such lamp
-  const LAMP = 'float due(float x,float y){if(y<76.||y>173.5)return -1.;if(y<138.)return y-1.8;if(y<145.)return x<0.?137.:139.4;if(y<155.)return x<0.?149.2:146.6;if(y<162.7)return x<0.?158.8:156.2;return x<0.?163.8:167.4;}'
+  // every lamp out of doors belongs to one card and lights up as that card comes: the single ones of the forest in turn, then those that stand in pairs on the bridge one by one, on the side of their card; the right one of a pair always first; in the court all the right ones come with the first position held and all the left ones with the second. x and metres along the path in, how far she has to be out (the stops in main.js); -1 where there is no such lamp
+  const LAMP = 'float due(float x,float y){if(y<76.||y>173.5)return -1.;if(y<138.)return y-1.8;if(y<145.)return x<0.?139.4:137.;if(y<155.)return x<0.?149.2:146.6;if(y<162.7)return x<0.?158.8:156.2;return x<0.?164.4:161.9;}'
   const DECL = 'uniform vec3 uTop,uHor,uSun,uTint;uniform float uFog,uNight,uTime,uFront;'
   // baked light lives in vertex colours, sqrt-encoded over 0..4
   // The castle's outer walls and its keep stand where the rooms are. From the time these are drawn (`open`) that space is cut out of them, so the whole library shows through the door. Only the castle's own tiles pay for it.
@@ -123,7 +123,7 @@ export async function createWorld(canvas, onProgress) {
       const walls = !interior && !first      // forest and castle: their stonework is drawn in the pixels
       if (hollow || walls) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('vFog=vec4(', 'vAt=w;vFog=vec4(')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;${hollow || walls ? 'varying vec3 vAt;uniform float uOpen,uFront;' + LAMP : ''}`)
-        .replace('#include <color_fragment>', `${hollow && !interior ? 'if(uOpen>.5&&vAt.z<-176.22&&vAt.y>10.&&vAt.y<28.6&&abs(vAt.x)<(vAt.z<-216.?17.:12.6))discard;' : ''}vec3 own=clamp(vColor.rgb,0.,1.),lit=own*own*4.;${interior ? '' : 'lit*=mix(vec3(1.),max(lit.r,lit.g)>1.2?vec3(.63,.68,.97):vec3(.56,.68,1.02),vCold);'}${walls && !leafy ? 'if(max(lit.r,lit.g)>1.){float d=due(vAt.x,-vAt.z);if(d>0.)lit*=mix(.22,1.,smoothstep(d-1.9,d-.3,uFront));}' : ''}${hollow && interior ? 'lit=min(lit,vec3(.8,.6,.35));' : ''}${walls && !leafy ? MASON : ''}${leafy ? LEAVES : ''}diffuseColor.rgb=lit;`)
+        .replace('#include <color_fragment>', `${hollow && !interior ? 'if(uOpen>.5&&vAt.z<-176.22&&vAt.y>10.&&vAt.y<28.6&&abs(vAt.x)<(vAt.z<-216.?17.:12.6))discard;' : ''}vec3 own=clamp(vColor.rgb,0.,1.),lit=own*own*4.;${interior ? '' : 'lit*=mix(vec3(1.),max(lit.r,lit.g)>1.2?vec3(.63,.68,.97):vec3(.56,.68,1.02),vCold);'}${walls && !leafy ? 'if(max(lit.r,lit.g)>1.){float d=due(vAt.x,-vAt.z);if(d>0.)lit*=mix(.07,1.,smoothstep(d-1.9,d-.3,uFront));}' : ''}${hollow && interior ? 'lit=min(lit,vec3(.8,.6,.35));' : ''}${walls && !leafy ? MASON : ''}${leafy ? LEAVES : ''}diffuseColor.rgb=lit;`)
         .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,clamp(vFog.rgb,0.,4.),clamp(vFog.a,0.,1.));\n#include <opaque_fragment>')
     }
     m.customProgramCacheKey = () => 'baked' + interior + hollow + first + leafy
@@ -160,6 +160,8 @@ export async function createWorld(canvas, onProgress) {
   sky.frustumCulled = false; sky.renderOrder = 9;   // last, so only the sky you can see is painted
   scene.add(sky)
 
+  // the last two lamps of the forest change sides, so that right and left take turns all the way from here to the door: y, the post's x, the middle of the road
+  const CROSS = [[127, -1.86, .44], [136, 2.627, .327]]
   const outside = new THREE.Group(), inside = new THREE.Group(); scene.add(outside, inside)
   const nature = createNature({ U, SKY, DECL, land, light: lights, stones, turf, bark, sprig, shown, mobile: MOBILE })
   // the big blank boards of the shops go too; details.js hangs small ones
@@ -175,8 +177,8 @@ export async function createWorld(canvas, onProgress) {
     p.frustumCulled = false; return p
   }
   const allPts = []
-  const glows = (L) => { const p = dots(L.length, 'gl_FragColor=vec4(vC.rgb*texture2D(map,gl_PointCoord).a,1.);', `attribute vec4 gl;${LAMP}void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z;float fl=.86+.1*sin(uTime*7.+position.x*9.+position.z*5.)+.06*sin(uTime*17.+position.z*13.);float lies=-position.z,past=uFront-lies,on=1.;float mine=due(position.x,lies);if(mine>0.)on=.20+.80*smoothstep(mine-1.9,mine-.3,uFront)+.45*exp(-pow((uFront-mine)/1.7,2.));else if(lies>180.&&lies<216.3)on=.42+.62*smoothstep(-10.6,-6.6,past)+.25*exp(-pow((past+5.6)/2.6,2.));vC=vec4(gl.rgb*fl*on*.62*smoothstep(.6,2.5,d),1.);gl_Position=projectionMatrix*m;gl_PointSize=position.y<-10.&&cameraPosition.z>-294.?0.:min(gl.w*uPx*1.25/max(d,.1),uPx*.55);}`, THREE.AdditiveBlending, { gl: L.flatMap(l => [l[3], l[4], l[5], l[6]]) }); L.forEach((l, i) => p.geometry.attributes.position.setXYZ(i, l[0], l[2], -l[1])); allPts.push(p); return p }
-  outside.add(glows(extData.lights.filter(([x, y, z]) => !(y > 176.6 && z > 10 && z < 28.6 && Math.abs(x) < (y > 216 ? 17 : 12.6)))))
+  const glows = (L) => { const p = dots(L.length, 'gl_FragColor=vec4(vC.rgb*texture2D(map,gl_PointCoord).a,1.);', `attribute vec4 gl;${LAMP}void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z;float fl=.86+.1*sin(uTime*7.+position.x*9.+position.z*5.)+.06*sin(uTime*17.+position.z*13.);float lies=-position.z,past=uFront-lies,on=1.;float mine=due(position.x,lies);float big=1.;if(mine>0.){float lit=smoothstep(mine-1.9,mine-.3,uFront),now=exp(-pow((uFront-mine)/1.7,2.));on=.03+1.12*lit+.55*now;big=1.+.25*lit+.45*now;}else if(lies>180.&&lies<216.3)on=.42+.62*smoothstep(-10.6,-6.6,past)+.25*exp(-pow((past+5.6)/2.6,2.));vC=vec4(gl.rgb*fl*on*.62*smoothstep(.6,2.5,d),1.);gl_Position=projectionMatrix*m;gl_PointSize=position.y<-10.&&cameraPosition.z>-294.?0.:min(gl.w*big*uPx*1.25/max(d,.1),uPx*.55);}`, THREE.AdditiveBlending, { gl: L.flatMap(l => [l[3], l[4], l[5], l[6]]) }); L.forEach((l, i) => p.geometry.attributes.position.setXYZ(i, l[0], l[2], -l[1])); allPts.push(p); return p }
+  outside.add(glows(extData.lights.map(l => { const c = CROSS.find(c => Math.abs(l[1] - c[0]) < .1 && Math.abs(l[0] - c[1]) < .7); return c ? [2 * c[2] - l[0], ...l.slice(1)] : l }).filter(([x, y, z]) => !(y > 176.6 && z > 10 && z < 28.6 && Math.abs(x) < (y > 216 ? 17 : 12.6)))))
 
   // ---- weather that follows her: petals, snow, then candle dust
   const N = MOBILE ? 420 : 900, seeds = Array.from({ length: N * 4 }, Math.random)
@@ -248,7 +250,7 @@ export async function createWorld(canvas, onProgress) {
   inside.visible = false
 
   let floor = null, arrived = false
-  const forest = beyond.then(g => { outside.add(settle(g.scene, matB)); arrived = true })
+  const forest = beyond.then(g => { tidy(g.scene, CROSS.map(([y, x, mid]) => ({ z: [y - .5, y + .5], piece: p => Math.abs(p.mid[2] + y) < .02 && Math.abs(p.mid[0] - x) < .6 && Math.max(p.size[0], p.size[2]) < .6 && { turn: [mid, -y] } }))); outside.add(settle(g.scene, matB)); arrived = true })
   const ready = interior.then(([g, intData]) => {
     // the stiff curtains at the ballroom's two doors make way for those of doors.js, and the bushes along the balustrade, which stood on the bare floor, are lifted into its trough
     const curtain = (from, to) => ({ min, max, size }) => { const a = Math.min(Math.abs(min[0]), Math.abs(max[0])), b = Math.max(Math.abs(min[0]), Math.abs(max[0])); return min[0] * max[0] > 0 && a > from - .1 && b < to + .1 && (size[1] > 9 || (size[1] < .5 && min[1] > 18.9 && max[1] < 19.8 && size[0] > .4)) && 'drop' }

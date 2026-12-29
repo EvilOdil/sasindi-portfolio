@@ -460,7 +460,7 @@
           ]
         },
         {
-          "side": "left",
+          "side": "right",
           "group": "Events Hosted",
           "title": "Rotaract Club of Alumni of University of Moratuwa",
           "short": "Rotaract Alumni Events",
@@ -481,7 +481,7 @@
           }
         },
         {
-          "side": "right",
+          "side": "left",
           "group": "Events Chaired",
           "title": "Speech Olympiad XVII",
           "logo": "gavel.png",
@@ -552,7 +552,7 @@
           }
         },
         {
-          "side": "left",
+          "side": "right",
           "group": "Events Chaired",
           "title": "RotaKuppiya",
           "logo": "rotaract.png",
@@ -560,7 +560,7 @@
           "text": "Academic support program organized by the Rotaract Club of the University of Moratuwa for the 23rd Batch Engineering Faculty students."
         },
         {
-          "side": "right",
+          "side": "left",
           "group": "Events Chaired",
           "title": "Mathematics Day and Mora Maths Orientation",
           "short": "Mora Maths Events",

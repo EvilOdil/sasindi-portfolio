@@ -67,7 +67,7 @@ export async function createWorld(canvas, onProgress) {
   const U = { uTop: { value: C('#fff') }, uHor: { value: C('#fff') }, uFog: { value: .01 }, uTint: { value: C('#fff') }, uSun: { value: new THREE.Vector3(-.62, .38, -.6).normalize() }, uNight: { value: 0 }, uTime: { value: 0 }, uFront: { value: 0 } }      // uFront: the farthest she has been; the lamps of the forest and the candles of the library wake as she comes to them, and stay awake
   const SKY = `vec3 skyCol(vec3 d){float h=clamp(d.y,0.,1.);vec3 c=mix(uHor,uTop,pow(h,.52));float s=max(dot(d,uSun),0.);return c+(1.-uNight)*uHor*(pow(s,6.)*.35+pow(s,90.)*.8);}`
   // every lamp out of doors belongs to one card and lights up as that card comes: the single ones of the forest in turn, then those that stand in pairs on the bridge one by one, on the side of their card; in the court all the left ones come with the first position held and all the right ones with the second. x and metres along the path in, how far she has to be out (the stops in main.js); -1 where there is no such lamp
-  const LAMP = 'float due(float x,float y){if(y<76.||y>173.5)return -1.;if(y<138.)return y-1.8;if(y<145.)return x<0.?137.:139.4;if(y<155.)return x<0.?146.6:149.2;if(y<162.7)return x<0.?156.2:158.8;return x<0.?163.8:167.4;}'
+  const LAMP = 'float due(float x,float y){if(y<76.||y>173.5)return -1.;if(y<138.)return y-1.8;if(y<145.)return x<0.?137.:139.4;if(y<155.)return x<0.?149.2:146.6;if(y<162.7)return x<0.?158.8:156.2;return x<0.?163.8:167.4;}'
   const DECL = 'uniform vec3 uTop,uHor,uSun,uTint;uniform float uFog,uNight,uTime,uFront;'
   // baked light lives in vertex colours, sqrt-encoded over 0..4
   // The castle's outer walls and its keep stand where the rooms are. From the time these are drawn (`open`) that space is cut out of them, so the whole library shows through the door. Only the castle's own tiles pay for it.
@@ -252,9 +252,11 @@ export async function createWorld(canvas, onProgress) {
   const ready = interior.then(([g, intData]) => {
     // the stiff curtains at the ballroom's two doors make way for those of doors.js, and the bushes along the balustrade, which stood on the bare floor, are lifted into its trough
     const curtain = (from, to) => ({ min, max, size }) => { const a = Math.min(Math.abs(min[0]), Math.abs(max[0])), b = Math.max(Math.abs(min[0]), Math.abs(max[0])); return min[0] * max[0] > 0 && a > from - .1 && b < to + .1 && (size[1] > 9 || (size[1] < .5 && min[1] > 18.9 && max[1] < 19.8 && size[0] > .4)) && 'drop' }
+    // the two thin gold outlines on the wall either side of the way out: bars and the knobs at their corners
+    const bare = ({ mid, size }) => { const x = Math.abs(mid[0]), flat = size[1] < .2 && Math.min(Math.abs(mid[1] - 17), Math.abs(mid[1] - 24)) < .1, tall = size[1] > 6.8 && size[1] < 7.3 && size[0] < .2; return x > 5.1 && x < 6.9 && size[0] < 1.8 && size[2] < .2 && (flat || tall) && 'drop' }
     // the lectern goes as well: it stood where the cards of the library hang
     tidy(g.scene, [{ z: [198.8, 200.2], piece: ({ min, max, mid, size }) => Math.hypot(mid[0] - 2.5, mid[2] + 199.5) < .2 && min[1] > 15.9 && max[1] < 17.4 && size[0] < 1.1 && size[2] < 1.1 && size[1] > .3 && 'drop' },
-      { z: [249.3, 249.79], piece: curtain(1.1, 3.4) }, { z: [293.5, 293.97], piece: curtain(1.9, 4.2) },
+      { z: [249.3, 249.79], piece: curtain(1.1, 3.4) }, { z: [293.5, 293.97], piece: curtain(1.9, 4.2) }, { z: [293.8, 294.1], piece: bare },
       // two lamps of the terrace stood right behind her wings and her wand: they and their pillars move apart along the balustrade
       { z: [303, 318.5], piece: ({ min, max, mid, size }) => { const s = Math.sign(mid[0]); if (Math.hypot(mid[0] - s * ASIDE[0], mid[2] + ASIDE[1]) < .3 && Math.max(size[0], size[2]) < 1.3 && (size[0] > .7 || min[1] > 17.2)) return [s * (ASIDE[2] - ASIDE[0]), 0, ASIDE[1] - ASIDE[3]]; const d = Math.hypot(mid[0], mid[2] + 304); return min[1] > 15.7 && max[1] > 16.03 && mid[1] < 17.6 && Math.max(...size) < .6 && d > 11.1 && d < 13.38 && mid[2] < -304.6 ? .4 : 0 } },
       // and the bushes of the ballroom into their pots (details.js)

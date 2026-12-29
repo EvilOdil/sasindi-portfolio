@@ -155,12 +155,14 @@ dt { font-weight: 700 } dt span { margin-left: 6px } dl > div + div { margin-top
 .card .links { display: flex; flex-wrap: wrap; gap: 6px 20px }
 /* a link on its own is a small line, not a big medallion */
 .card .links:not(:has(li + li)) { margin-top: 8px } .card .links:not(:has(li + li)) .marked { flex: none } .card .links:not(:has(li + li)) .marked a { flex-direction: row; gap: 8px; color: var(--gold) } .card .links:not(:has(li + li)) .marked a svg { width: 26px; height: 26px; padding: 5px } .card .links:not(:has(li + li)) .marked a span { max-width: none }
-/* the way into a card's book: a small gold medallion. Only the very first one says what it is, in a little tag */
+/* the way into a card's book: a small gold medallion */
 .tome { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; margin: -3px -6px -16px 0; border-radius: 50%; color: #4a2508; background: radial-gradient(circle at 34% 26%, #fff3cf, #e9ba5d 62%, #b98230); box-shadow: 0 0 20px rgb(255 196 92 / .5), inset 0 1px 1px #fff; transition: scale .2s, box-shadow .2s } .tome svg { width: 25px; height: 25px }
 .tome:hover { scale: 1.09; box-shadow: 0 0 30px rgb(255 206 110 / .9), inset 0 1px 1px #fff } .tome:focus-visible { border-radius: 50% }
-body:not(.plain) .tome[data-book="0"]::before { content: 'Peek inside'; position: absolute; right: 0; bottom: calc(100% + 9px); padding: 4px 11px 5px; border-radius: 99px; font: 500 .93rem/1.2 var(--sans); white-space: nowrap; color: #ffe9bf; background: rgb(33 34 74 / .92); box-shadow: 0 0 0 1px rgb(226 180 92 / .6); pointer-events: none; opacity: 0; transition: opacity .6s } body:not(.plain) .card:not(.past) .tome.lit[data-book="0"]::before { opacity: 1; transition-delay: .5s }
-@media (min-width: 901px) and (max-width: 1180px) { body:not(.plain) .tome[data-book="0"]::before { right: 26px } }
-@media (max-width: 900px) { body:not(.plain) .tome[data-book="0"]::before { right: 2px; bottom: auto; top: calc(100% + 5px); padding: 0; background: none; box-shadow: none; font-size: .86rem } }
+/* its little tag, in gold and right above it: on the first book as soon as it glows, on every other one when it is pointed at */
+body:not(.plain) .tome::before { content: 'Take a look'; position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 11px); translate: -50% 5px; padding: 4px 13px 5px; border-radius: 99px; font: 700 .95rem/1.2 var(--sans); white-space: nowrap; color: #4a2508; background: linear-gradient(#fff3cf, #f0c674); box-shadow: 0 0 18px rgb(255 205 100 / .75), 0 2px 8px rgb(8 10 30 / .45); pointer-events: none; opacity: 0; transition: opacity .25s, translate .25s }
+body:not(.plain) .card:not(.past) .tome.lit[data-book="0"]::before, body:not(.plain) .tome:is(:hover, :focus-visible)::before { opacity: 1; translate: -50% 0 }
+/* a card on a phone scrolls inside itself and would cut it off: there it stands under the button */
+@media (max-width: 900px) { body:not(.plain) .card:nth-child(n) .tome[data-book]::before { left: auto; right: -9px; bottom: auto; top: calc(100% + 7px); translate: none !important; padding: 1px 8px 2px; font-size: .8rem } body:not(.plain) .tome[data-book="0"] { margin-left: 26px } }
 
 /* the tour's button: the ring fills while she waits, right on the button's own rim */
 #tour { position: relative; padding: 0 } #tour .ring { position: absolute; left: 0; top: 0; width: 42px; height: 42px; rotate: -90deg; stroke: #ffdf94; stroke-width: 2.2; stroke-dasharray: var(--p, 0) 2; stroke-linecap: butt } .plain :is(#tour, #star) { display: none }
@@ -279,7 +281,7 @@ body:not(.plain) :is(.plaque, .links) .page, .plain :is(.plaque, .links) .walk {
 .plain .cols, .plain .col { gap: 20px } .plain main { column-gap: 20px }
 .plain .card:has(.tome) { padding-bottom: 66px }
 .plain main .card .tome { white-space: nowrap; position: absolute; left: 30px; bottom: 21px; width: auto; height: auto; margin: 0; display: flex; align-items: center; gap: 8px; border-radius: 4px; padding: 3px 0; background: none; box-shadow: none; color: var(--gold); font-weight: 500; line-height: 1.3 }
-.plain .tome::after { content: 'Open the book'; text-decoration: underline 1px rgb(226 180 92 / .45); text-underline-offset: 4px } .plain .tome svg { width: 20px; height: 20px } .plain .tome:hover { scale: none; box-shadow: none; color: #fff } .plain .tome:hover::after { text-decoration-color: currentColor }
+.plain .tome::after { content: 'Take a look'; text-decoration: underline 1px rgb(226 180 92 / .45); text-underline-offset: 4px } .plain .tome svg { width: 20px; height: 20px } .plain .tome:hover { scale: none; box-shadow: none; color: #fff } .plain .tome:hover::after { text-decoration-color: currentColor }
 .plain .dated { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px } .plain .dated i { display: none } .plain .dated span + span { color: var(--mist); font-weight: 400; white-space: nowrap }
 .plain :is(#home, #contact) .card { background: none } .plain #home .portrait { height: 226px } .plain #home h1 { font-size: clamp(2.1rem, 4.2vw, 3.1rem); color: var(--gold) } .plain #home .card p { font-size: 1.15rem }
 .note i { font-style: normal }

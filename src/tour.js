@@ -13,7 +13,7 @@ const LOST = 1.5, WAIT = .1, FLY = .75, BURST = .6   // seconds: before she goes
 export function createTour({ cardAt, linger, count, go, reading, handAt, still }) {
   const btn = $('#tour'), star = $('#star'), glints = Array.from({ length: 18 }, () => star.appendChild(glint()))
   let on = !still, waited = 0, lastY = scrollY, lastStop = 0, lit = null, since = 0, from = [0, 0], shown = -1, home = 0
-  const start = $('#home .btn'), need = i => { if (i === 0) return HOME; const c = cardAt(i); return c ? clamp(1.6 + (c.textContent.trim().split(/\s+/).length - 12) * .07, 1.6, 4.5) + linger(i) : LOST }
+  const start = $('#home .btn'), need = i => { if (i === 0) return HOME; const c = cardAt(i); return c ? clamp(1.6 + (c.textContent.trim().split(/\s+/).length - 12) * .07, 1.6, 4.5) + linger(i) + (c.querySelector('.tome[data-book="0"]') ? 2 : 0) : LOST }      // two seconds more at the very first book, to read its tag
   const label = () => { const t = on ? 'Pause the journey' : 'Play the journey'; btn.innerHTML = `<svg class="ring" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19.5" pathLength="1"/></svg>${icon(on ? 'pause' : 'play')}`; btn.title = t; btn.setAttribute('aria-label', t) }
   const set = v => { on = v; shown = -1; label() }
   btn.hidden = false; label()

@@ -16,7 +16,7 @@ const soft = (color, { glow = .5, tint = '#ffd9a0', frag = '', head = '', vert =
   s.uniforms.uGlow = { value: new THREE.Color(tint).multiplyScalar(glow) }; s.uniforms.uT = clock; s.uniforms.uDress = dressed; s.uniforms.uBare = bare
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + vhead).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vert)
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlow;uniform float uT;' + head).replace('#include <color_fragment>', '#include <color_fragment>\n' + frag).replace('#include <opaque_fragment>', `float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));${sss ? 'float lm=dot(outgoingLight,vec3(.33));outgoingLight*=mix(vec3(1.16,.90,.82),vec3(1.),smoothstep(.02,.42,lm));' : ''}${post}outgoingLight+=uGlow*pow(fr,3.)*(.35+diffuseColor.rgb);\n#include <opaque_fragment>`) }
-  m.customProgramCacheKey = () => frag + vert + sss; return m }
+  m.customProgramCacheKey = () => frag + vert + sss + post; return m }
 const clock = { value: 0 }, dressed = { value: new THREE.Vector3() }      // dressed: seed pearls along the hems from the projects on, gold sprigs with the gown; both 0..1, set with the belt. z: how far down the skirt the terrace gown has come, 0..1
 const bare = { value: new THREE.Vector3(1, 1, 1) }
 
@@ -43,17 +43,21 @@ function headMesh(tex) {
   return new THREE.Mesh(g, soft('#fff', { map: tex, roughness: .5, glow: .55, sss: 1 }))
 }
 // ---- hair: combed up from the hairline along the scalp into a knot at the crown
-const HL = [[0, 18.9], [.35, 18.7], [.7, 16.6], [1.0, 13.0], [1.16, 10.0], [1.28, 9.6], [1.40, 11.3], [1.62, 11.4], [1.80, 9.4], [1.98, 6.4], [2.3, 4.6], [Math.PI, 3.9]], hairline = q => cur(HL, Math.abs(q))
+const HL = [[0, 18.9], [.35, 18.7], [.7, 16.6], [1.0, 13.0], [1.16, 10.0], [1.28, 9.6], [1.40, 11.3], [1.62, 11.4], [1.80, 9.9], [2.0, 7.4], [2.2, 5.0], [2.45, 2.7], [2.8, 1.1], [Math.PI, .7]], hairline = q => cur(HL, Math.abs(q))
 const MIDH = V(0, 12, .6), KNOT = V(.3, 23.9, 6.2)
 const scalp = d => {     // distance from MIDH to the head's surface in direction d
   let a = 3, b = 16; for (let i = 0; i < 18; i++) { const r = (a + b) / 2, x = MIDH.x + d.x * r, y = MIDH.y + d.y * r, z = -(MIDH.z + d.z * r), w = cur(WID, y), f = cur(FRO, y), k = cur(BAK, y); if (y < 24.7 && y > 0 && (x / w) ** 2 + ((z - (f - k) / 2) / ((f + k) / 2)) ** 2 < 1) a = r; else b = r } return a }
 const KD = KNOT.clone().sub(MIDH).normalize()
+/** at the back the hair is swept round in a soft curve on its way up, not combed straight like the ribs of a shell */
+const sweep = (q, s) => { const t = q + .46 * sst(Math.abs(q), 1.45, 2.5) * Math.sin(Math.PI * Math.min(1, s * 1.08)) ; return t > Math.PI ? t - 2 * Math.PI : t }
+/** and lies a little fuller there */
+const full = (q, s) => .65 * sst(Math.abs(q), 1.5, 2.4) * Math.sin(Math.PI * Math.min(1, s)) ** .8
 /** point on the comb line that starts at angle q of the hairline: s 0 = hairline, 1 = knot */
 function comb(q, s, lift) { const y = Math.max(5, hairline(q)), a = on(q, y).sub(MIDH); a.y += hairline(q) - y; a.normalize(); const an = a.angleTo(KD), d = a.multiplyScalar(Math.sin((1 - s) * an)).addScaledVector(KD, Math.sin(s * an)).normalize(); return MIDH.clone().addScaledVector(d, scalp(d) + lift) }
 const wob = (q, s) => Math.sin(q * 13 + s * 1.5) * .5 + Math.sin(q * 29 + 1.7 - s * 2) * .32 + Math.sin(q * 47 + .6) * .18      // uneven handfuls
 function capMesh(mat) {
   const nu = 288, nv = 40, P = [], H = [], T = [], I = [], at = []
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = i / nu * 2 * Math.PI - Math.PI, s = (j / nv) ** 1.15, w = wob(q, s), body = Math.sin(Math.min(1, s * 1.9) * Math.PI / 2), p = comb(q, s * .985, .12 + body * (.72 + .24 * w)); at.push(p); P.push(p.x * CM, p.y * CM, p.z * CM); H.push(q * .085 * (1 - .15 * s), s * .2, 0, (.72 + .28 * sst(w, -.7, .1)) * lerp(1, .45, sst(s, .8, 1))) }
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = i / nu * 2 * Math.PI - Math.PI, s = (j / nv) ** 1.15, w = wob(q, s), body = Math.sin(Math.min(1, s * 1.9) * Math.PI / 2), p = comb(sweep(q, s), s * .985, .12 + body * (.72 + .24 * w * (1 - .7 * sst(Math.abs(q), 1.4, 2.2))) + full(q, s)); at.push(p); P.push(p.x * CM, p.y * CM, p.z * CM); H.push(q * .085 * (1 - .15 * s), s * .2, 0, (.72 + .28 * sst(w, -.7, .1)) * lerp(1, .45, sst(s, .8, 1))) }
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = at[Math.min(nv, j + 1) * (nu + 1) + i], b = at[Math.max(0, j - 1) * (nu + 1) + i], t = a.clone().sub(b).normalize(); T.push(t.x, t.y, t.z) }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, b, a + 1, b, b + 1, a + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('hair', new THREE.Float32BufferAttribute(H, 4)); g.setAttribute('tang', new THREE.Float32BufferAttribute(T, 3)); g.setIndex(I); g.computeVertexNormals(); return new THREE.Mesh(g, mat)
@@ -67,7 +71,9 @@ function hairLocks() {
   /** a tuft: several fine locks that share a root and part towards the tips */
   const tuft = (L, pts, n, w, spread, o) => { for (let i = 0; i < n; i++) { const d = V(rnd(-1, 1), rnd(-.5, .5), rnd(-1, 1)), cut = rnd(0, .16) * (i > 0), P = pts.map((p, j) => p.clone().addScaledVector(d, spread * (j / (pts.length - 1)) ** 1.4)); if (cut) P[P.length - 1].lerp(P[P.length - 2], cut * 3); push(L, P, { w: w * (i ? rnd(.38, .8) : 1), ...o }) } }
   // handfuls lying over the combed surface, so it has depth and a little disorder
-  for (let i = 0; i < 54; i++) { const q = (i + rnd(.1, .9)) / 54 * 2 * Math.PI - Math.PI, j = rnd(-.10, .10), h = rnd(.05, .5), a = rnd(.03, .22); push(up, [comb(q, a, .25), comb(q + j * .3, lerp(a, 1, .25), .95 + h * .5), comb(q + j, lerp(a, 1, .55), 1.0 + h), comb(q + j * .6, lerp(a, 1, .82), .95 + h), comb(q, 1, .7)], { w: rnd(.0045, .0105), n: 10, pin: 10, flat: .22, root: 0 }) }
+  for (let i = 0; i < 54; i++) { const q = (i + rnd(.1, .9)) / 54 * 2 * Math.PI - Math.PI, j = rnd(-.10, .10), h = rnd(.05, .5), a = rnd(.03, .22), w = rnd(.0045, .0105); if (Math.abs(q) < 1.5) push(up, [comb(q, a, .25), comb(q + j * .3, lerp(a, 1, .25), .95 + h * .5), comb(q + j, lerp(a, 1, .55), 1.0 + h), comb(q + j * .6, lerp(a, 1, .82), .95 + h), comb(q, 1, .7)], { w, n: 10, pin: 10, flat: .22, root: 0 }) }
+  // at the back they are many, fine and close, start out of sight at the nape and follow the sweep
+  for (let i = 0; i < 90; i++) { const q = lerp(1.45, 2 * Math.PI - 1.45, (i + rnd(.1, .9)) / 90), g = q > Math.PI ? q - 2 * Math.PI : q, j = rnd(-.025, .025), h = rnd(0, .16), a = rnd(.05, .5), at = (t, l) => { const s = lerp(a, 1, t), k = sweep(g, s) + j * Math.sin(Math.PI * t); return comb(k > Math.PI ? k - 2 * Math.PI : k < -Math.PI ? k + 2 * Math.PI : k, s, l + full(g, s)) }; push(up, [at(0, .55), at(.2, .82 + h * .5), at(.4, .86 + h), at(.6, .86 + h), at(.8, .84 + h), at(1, .7)], { w: rnd(.0040, .0072), n: 14, pin: 14, flat: .26, root: 0 }) }
   // baby hairs along the forehead and temples
   for (let i = 0; i < 60; i++) { const q = rnd(-1.15, 1.15), t = (rnd(.04, .16)) * (Math.sign(q) || 1), d = rnd(.010, .030); push(up, [comb(q, .10, .7), comb(q + t * .25, .035, .75), comb(q + t * .65, -d * .6, .5), comb(q + t, -d, .3), comb(q + t * 1.35, -d * .5, .35)], { w: rnd(.0003, .0006), n: 9, pin: 9, flat: .8, shade: 1.5 }) }
   // the bun: broad locks wound the same way round, each layer riding on the last
@@ -92,14 +98,14 @@ function hairLocks() {
   return { up, bun, free }
 }
 // strand-by-strand colour, and the two sliding highlights real hair has (Kajiya-Kay): a pale one off the surface, an amber one from inside
-const hairMat = edge => soft(HAIR, { roughness: .85, glow: .32, tint: '#ff9d50', side: THREE.DoubleSide, vhead: 'attribute vec4 hair;attribute vec3 tang;varying vec4 vH;varying vec3 vT;', vert: 'vH=hair;vT=normalMatrix*tang;',
+const hairMat = edge => soft(HAIR, { roughness: .85, glow: edge ? .32 : .06, tint: '#ff9d50', side: edge ? THREE.DoubleSide : THREE.FrontSide, vhead: 'attribute vec4 hair;attribute vec3 tang;varying vec4 vH;varying vec3 vT;', vert: 'vH=hair;vT=normalMatrix*tang;',
   head: 'varying vec4 vH;varying vec3 vT;float h1(float n){return fract(sin(n*127.1)*43758.5);}float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}float strand(float x,float f){return mix(ns(x*f),.5,smoothstep(.25,.9,fwidth(x*f)));}float gS;',
-  frag: 'float ax=vH.x*1000.+vH.z*31.+.5*sin(vH.y*38.+vH.z);gS=.42*strand(ax,.45)+.33*strand(ax+7.,1.3)+.25*strand(ax+19.,3.6);' + (edge ? 'if(vH.y<.0085&&strand(ax,1.1)*.0085>vH.y+.0012)discard;' : '') + 'diffuseColor.rgb*=(.50+.95*gS)*mix(.80,1.22,h1(floor(vH.z)+3.));diffuseColor.rgb*=pow(vec3(max(vH.w,.02)),vec3(.95,1.15,1.3));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.18,1.05),smoothstep(.05,.2,vH.y));',
+  frag: 'float ax=vH.x*1000.+vH.z*31.+.5*sin(vH.y*38.+vH.z);gS=.42*strand(ax,.45)+.33*strand(ax+7.,1.3)+.25*strand(ax+19.,3.6);' + (edge ? 'if(vH.y<.0085&&strand(ax,1.1)*.0085>vH.y+.0012)discard;' : '') + 'diffuseColor.rgb*=(.50+.95*gS)*mix(.80,1.22,h1(floor(vH.z)+3.));diffuseColor.rgb*=pow(vec3(max(vH.w,.02)),vec3(.95,1.15,1.3));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.18,1.05),smoothstep(.05,.2,vH.y));' + (edge ? 'diffuseColor.rgb=mix(vec3(.68,.33,.17),diffuseColor.rgb,smoothstep(.001,.024,vH.y+.016*(strand(ax,2.3)-.5)));' : ''),      // it grows out of the skin softly, without a cut edge
   post: `vec3 hV=normalize(vViewPosition),hN=normalize(normal),hT=normalize(vT+vec3(1e-5)),spec=vec3(0.);
 #if NUM_DIR_LIGHTS > 0
 for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 L=directionalLights[i].direction,H=normalize(L+hV);float a=dot(normalize(hT+hN*(.10+(gS-.5)*.55)),H),b=dot(normalize(hT-hN*(.16-(gS-.5)*.7)),H),lit=smoothstep(-.15,.55,dot(hN,L));spec+=directionalLights[i].color*lit*(vec3(1.,.84,.66)*.038*pow(max(0.,1.-a*a),70.)+vec3(1.,.42,.16)*.050*pow(max(0.,1.-b*b),16.));}
 #endif
-outgoingLight+=spec*max(vH.w,0.)*(.35+1.3*gS);` })
+outgoingLight+=spec*max(vH.w,0.)*(.35+1.3*gS);${edge ? '' : 'float turned=smoothstep(.05,.45,abs(dot(hN,hV)));outgoingLight=min(outgoingLight,vec3(.62,.36,.22))*mix(.35,1.,turned);'}` })      // the thin edge of a lock stays dark: lit, it would sparkle from afar
 
 // ---- the frock: layered petals over a plain underskirt, day length and ballroom length
 const GOLD = '#ffb81f', LEMON = '#ffe27a', AMBER = '#f79a12'
@@ -282,7 +288,7 @@ export function createGirl(P) {
   const sheet = (X, H, flip, at) => {
     const P0 = [], I = [], si = [], sw = [], uv = []; for (let j = 0; j < H; j++) for (let i = 0; i < X; i++) { const [x, y, z, arm, u] = at(i, j); P0.push(x, y, z + .012); si.push(0, x < 0 ? 1 : 5, 0, 0); sw.push(1 - arm, arm, 0, 0); uv.push(u, j / (H - 1)); if (i < X - 1 && j < H - 1) { const k = j * X + i; I.push(...(flip ? [k, k + 1, k + X, k + 1, k + X + 1, k + X] : [k, k + X, k + 1, k + 1, k + X, k + X + 1])) } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(I); g.computeVertexNormals()
-    const m = new THREE.SkinnedMesh(g, soft('#fbcf6c', { roughness: .92, glow: .30, tint: '#fff0a0', side: THREE.DoubleSide, vhead: 'varying vec2 vS;', vert: 'vS=uv;', head: 'varying vec2 vS;', frag: 'float dl=sin(vS.y*27.+2.4*vS.x*vS.x+1.2*sin(vS.x*4.)),dv=sin(vS.x*34.+2.*sin(vS.x*9.)),lo=smoothstep(.36,.80,vS.y);diffuseColor.rgb*=mix(mix(vec3(.88,.82,.70),vec3(1.04),smoothstep(-.95,.4,dl)),mix(vec3(.90,.84,.73),vec3(1.03),smoothstep(-.9,.5,dv)),lo);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.74,.28),smoothstep(.030,.018,vS.y)*.85);', post: SOFT })); m.frustumCulled = false; m.visible = false; her.add(m); m.bind(skeleton, new THREE.Matrix4()); return m
+    const m = new THREE.SkinnedMesh(g, soft('#fbcf6c', { roughness: .92, glow: .30, tint: '#fff0a0', side: THREE.DoubleSide, vhead: 'varying vec2 vS;', vert: 'vS=uv;', head: 'varying vec2 vS;', post: SOFT })); m.frustumCulled = false; m.visible = false; her.add(m); m.bind(skeleton, new THREE.Matrix4()); return m
   }
   const bodice = (() => {
     const X = 241, H = 31, ang = i => i / (X - 1) * 2 * Math.PI - Math.PI / 2      // from the middle of her back, round and back again
@@ -298,7 +304,15 @@ export function createGirl(P) {
   })()
   // the even tone of her skin: what it is over her collar bones
   { const sum = V(), v = V(); let n = 0; her.traverse(o => { const g = o.isSkinnedMesh && o.material === MAT.skin && o.geometry.attributes; if (g?.color) for (let i = 0; i < g.position.count; i++) if (v.fromBufferAttribute(g.position, i).y > 1.22 && v.y < 1.27 && Math.abs(v.x) < .05 && v.z < 0) { sum.add(v.fromBufferAttribute(g.color, i)); n++ } }); if (n) bare.value.copy(sum.divideScalar(n)) }
-  const terrace = [...flares, bodice]
+  // one line of tiny pearls along the heart, sewn on just below its edge, from sleeve to sleeve
+  const seeds = (() => {
+    const P0 = bodice.geometry.attributes.position, mid = 120, r = .00155, spots = []
+    for (const d of [1, -1]) { let last = V().fromBufferAttribute(P0, mid), left = d > 0 ? 0 : 2.12 * r; for (let i = mid + d; ; i += d) { const p = V().fromBufferAttribute(P0, i), l = p.distanceTo(last); if (Math.abs(p.x) > .099 || p.z > 0) break; while (left <= l) { spots.push(last.clone().lerp(p, left / l)); left += 2.12 * r } left -= l; last = p } }
+    const b = new THREE.SphereGeometry(1, 12, 9); b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.attributes.position.count * 3).fill(1), 3))
+    const m = new THREE.InstancedMesh(b, MAT.pearl, spots.length), M = new THREE.Matrix4(), toTorso = P.torso.matrixWorld.clone().invert().multiply(toHer.clone().invert())
+    spots.forEach((p, i) => { const l = Math.hypot(p.x, p.z - .012), k = 1 + .0007 / l; m.setMatrixAt(i, M.makeScale(r, r, r).setPosition(p.x * k, p.y - .0012, .012 + (p.z - .012) * k).premultiply(toTorso)) }); m.frustumCulled = m.visible = false; P.torso.add(m); return m
+  })()
+  const terrace = [...flares, bodice, seeds]
   const group = new THREE.Group(), dust = dustPoints(DUST), D = { p: dust.geometry.attributes.position.array, l: dust.geometry.attributes.life.array, v: new Float32Array(DUST * 3) }; for (let i = 0; i < DUST; i++) { D.l[i * 2] = 2; D.l[i * 2 + 1] = Math.random() }
   group.add(locks.mesh, ...gown.meshes, ...day.meshes)
 
@@ -329,7 +343,8 @@ export function createGirl(P) {
     const turned = still && head.matrixWorld.elements.some((x, i) => Math.abs(x - pose[i]) > 1e-3)      // without motion the hair is not simulated: put it back on her whenever she has moved or turned
     if (jump || turned) { pose.set(head.matrixWorld.elements); if (still) env.wind.set(0, 0, 0); sims.forEach(settle) }
     else { if (ball > .02 && wasBall <= .02) settle(gown); if (ball < .5 && wasBall >= .5) settle(day)
-      if (!still && dt > 0) { const n = Math.min(3, Math.ceil(dt / .0175)), h = Math.min(dt, .05) / n; for (const s of sims) { s.carry(carry, turn, her.position); for (let i = 0; i < n; i++) s.step(h, env, (i + 1) / n) } } }
+      if (!still && dt > 0) { const n = Math.max(1, Math.round(Math.min(dt, .05) * 120)), h = Math.min(dt, .05) / n;      // always the same small step, more of them for a long picture: cloth and hair would twitch with every change
+      for (const s of sims) { s.carry(carry, turn, her.position); for (let i = 0; i < n; i++) s.step(h, env, n - i) } } }
     knot.getWorldPosition(kp); if (jump || still || dt <= 0) { sway.set(0, 0, 0); swayV.set(0, 0, 0); kv.set(0, 0, 0) }
     else { const h = Math.min(dt, .04); kl.sub(kp).divideScalar(-h); kv.sub(kl); swayV.addScaledVector(kv.clampLength(0, .6), .5).addScaledVector(sway, -190 * h).multiplyScalar(Math.exp(-7 * h)); sway.addScaledVector(swayV, h).clampLength(0, .014); kv.copy(kl) }
     kl.copy(kp); const bend = move.copy(sway).applyQuaternion(head.getWorldQuaternion(hinv).invert()); knot.rotation.set(bend.z / .06, 0, -bend.x / .06)

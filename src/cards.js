@@ -46,7 +46,7 @@ export function cardHTML(c, i, venue) {
   return `<article class="card glass${i ? '' : ' first'}">
     ${c.portrait ? `<div class="intro"><span class="portrait"><img src="/photos/${esc(c.portrait)}" alt="Portrait of ${esc(site.owner)}"></span>${hello}</div>` : ''}
     <div class="top">${c.logo ? crest(c.logo) : ''}<div>${c.portrait ? '' : hello}<${h}>${words(c.title || '')}</${h}>${c.note ? noteHTML(c.note) : ''}</div>
-    ${c.book ? `<button class="tome" data-book="${books.push(c.book) - 1}" aria-label="Open the book: ${esc(c.book.title)}" title="Open the book">${icon('book')}</button>` : ''}</div>
+    ${c.book ? `<button class="tome" data-book="${books.push(c.book) - 1}" aria-label="Take a look: ${esc(c.book.title)}">${icon('book')}</button>` : ''}</div>
     ${paras(c.text)}
     ${c.list ? `<dl>${c.list.map(x => `<div${x.logo ? ' class="member"' : ''}>${x.logo ? crest(x.logo) : ''}<dt>${words(x.title)}${x.when ? ` <span>${words(x.when)}</span>` : ''}</dt><dd>${words(x.text || '')}</dd>${x.sub ? `<dd class="sub">${x.sub.map(y => `<span><b>${words(y.title)}</b>${y.text ? ': ' + words(y.text) : ''}</span>`).join('')}</dd>` : ''}</div>`).join('')}</dl>` : ''}
     ${c.tags ? `<ul class="tags">${c.tags.map(t => `<li>${tagIcon(tagIcons[t])}${words(t)}</li>`).join('')}</ul>` : ''}

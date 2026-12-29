@@ -3,7 +3,7 @@ import { icon, books, cardHTML, headHTML, esc, where } from './cards.js'
 import { openBook, reading } from './book.js'
 import { toggleMusic, placeMusic } from './music.js'
 import { createTour } from './tour.js'
-import { setOff, fade, opening, since, carry } from './opening.js'
+import { beat, setOff, fade, opening, since, carry } from './opening.js'
 import { glint } from './glint.js'
 
 // where along the path (metres) each venue sits, and where its signpost floats. Seen from Home the signposts wind up and away in the order of the walk: Education near and low, each next one farther, smaller and a wider step higher, Contact the farthest. One that is `part` of another shares its place in the menu and has no signpost.
@@ -222,11 +222,11 @@ function start(W) {
   let last = performance.now(), slow = 0, n = 0; if (!still && !plain && !(stops.findIndex(s => '#' + s.id === location.hash) > 0)) { S.arrive = 0; S.solo = carry }      // she lands at Home
   const i0 = stops.findIndex(s => '#' + s.id === location.hash); if (i0 > 0) { scrollTo(0, (keys[i0 * 2][0] + DWELL / 2) * innerHeight); S.y = stops[i0].y } else scrollTo(0, 0)
   function tick(now) {
-    requestAnimationFrame(tick); const sec = (now - last) / 1000, dt = Math.min(.05, sec); slow += now - last; last = now; if (plain) return
+    requestAnimationFrame(tick); const sec = (now - last) / 1000, dt = Math.min(.05, sec); slow += now - last; last = now; if (opening()) beat(now); if (plain) return
     if (opening() || S.arrive < 8) n = slow = 0      // never while she comes down: a change of sharpness would show as a jump
     else if (++n === 40) { if (slow / n > 24 && slow / n < 400) W.ease(); n = slow = 0 }
     if (trip) { trip.t += dt / trip.d; const t = Math.min(1, trip.t), e = still ? 1 : t * t * (3 - 2 * t); scrollTo(0, trip.from + (trip.to - trip.from) * e); if (t >= 1 || still) trip = null }
-    S.target = yAt(scrollY / innerHeight); if (S.arrive < 5 && opening()) S.arrive = Math.max(S.arrive, since())      // both fairies keep the same time
+    S.target = yAt(scrollY / innerHeight); if (opening() && since() >= 0 && S.arrive < 8) S.arrive = since() - dt      // both fairies keep the very same time (the frame adds dt again): a clock of her own would run unevenly beside it, and she would tremble
     const l = S.look; l.x += ((l.tx || 0) - l.x) * .05; l.y += ((l.ty || 0) - l.y) * .05
     const close = stops.at(-1).y - S.y < 1.5, ease = 1 - Math.exp(-dt * 3)
     S.turn += ((close || reading() ? Math.PI - .1 : ({ experience: .5, parttime: -.6 }[stops[active]?.id] || 0)) - S.turn) * ease; const hi = close && !still, aim = (k, on) => { S[k] = (S[k] || 0) + (on - (S[k] || 0)) * ease }; aim('wave', +(hi && met < HELLO)); aim('bye', +(hi && icons.at(-1).t > BYE)); S.show = (S.show || 0) + (+(hi && met >= HELLO) - (S.show || 0)) * (1 - Math.exp(-dt * 2.4))

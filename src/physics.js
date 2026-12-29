@@ -29,8 +29,8 @@ export class Strands {
   }
   reset(e) { const { R: r, X, U } = this; for (let i = 0; i < r.length; i += 3) { v.set(r[i], r[i + 1], r[i + 2]).applyMatrix4(e.head); X[i] = v.x; X[i + 1] = v.y; X[i + 2] = v.z } U.fill(0) }
   carry(d, turn, at) { bring(this.X, d, turn, at) }
-  step(h, e, part = 1) {
-    const { R: r, X, Q, U, L } = this, m = e.head.elements, drag = Math.exp(-3.4 * h), q = 1 / (Math.round((1 - part) * 3) + 1), lim = 5
+  step(h, e, left = 1) {      // left: steps still to go in this picture, this one included; what is pinned covers its way evenly in them
+    const { R: r, X, Q, U, L } = this, m = e.head.elements, drag = Math.exp(-3.4 * h), q = 1 / left, lim = 5
     for (const l of this.locks) {
       const i0 = l.at * 3, ip = (l.at + l.pin) * 3, end = (l.at + l.n) * 3
       for (let i = i0; i < ip; i += 3) { v.set(r[i], r[i + 1], r[i + 2]).applyMatrix4(e.head); X[i] += (v.x - X[i]) * q; X[i + 1] += (v.y - X[i + 1]) * q; X[i + 2] += (v.z - X[i + 2]) * q }
@@ -90,9 +90,9 @@ export class Cloth {
   pin(j, i, e, out) { const { d } = this, a = i / d.cols * 2 * Math.PI, r = this.rad[j]; return out.set(Math.cos(a) * r, d.top - 1 - j / (d.rows - 1) * d.len, .012 + Math.sin(a) * r * d.oval - .012).applyMatrix4(e.waist) }
   reset(e) { const { d, X, U } = this; for (let j = 0; j < d.rows; j++) for (let i = 0; i < d.cols; i++) { this.pin(j, i, e, v); const k = (j * d.cols + i) * 3, w = .006 * Math.sin(i * 2.1) * Math.min(1, j / 3); X[k] = v.x + w * Math.cos(i); X[k + 1] = Math.max(v.y, e.floor); X[k + 2] = v.z + w * Math.sin(i) } U.fill(0); this.sw.fill(0); this.lastW = null }
   carry(o, turn, at) { bring(this.X, o, turn, at); if (this.lastW) { this.lastW[0] += o.x; this.lastW[1] += o.z } }
-  step(h, e, part = 1) {
+  step(h, e, left = 1) {      // left: steps still to go in this picture, this one included; what is pinned covers its way evenly in them
     const { d, X, O, U, E, ea, eb, el, ek } = this, K = d.cols, M = d.rows, drag = Math.exp(-1.5 * h), g = d.hoop === 1 ? e.grow : 1, w = this.sw
-    v.set(0, d.top - 1, 0).applyMatrix4(e.waist); const wy = v.y, q = 1 / (Math.round((1 - part) * 3) + 1); this.lastW ??= [v.x, v.z]; const mx = (v.x - this.lastW[0]) * q, mz = (v.z - this.lastW[1]) * q; this.lastW[0] += mx; this.lastW[1] += mz; const wx = this.lastW[0], wz = this.lastW[1]
+    v.set(0, d.top - 1, 0).applyMatrix4(e.waist); const wy = v.y, q = 1 / left; this.lastW ??= [v.x, v.z]; const mx = (v.x - this.lastW[0]) * q, mz = (v.z - this.lastW[1]) * q; this.lastW[0] += mx; this.lastW[1] += mz; const wx = this.lastW[0], wz = this.lastW[1]
     // the hoop is a pendulum: lags when she sets off, swings through when she stops
     const f = 6.2, z = .22; for (const [a, m] of [[0, mx], [1, mz]]) { w[a + 2] += (-f * f * w[a] - 2 * z * f * w[a + 2]) * h - m * .85; w[a] = clamp(w[a] + w[a + 2] * h, -.16, .16) }
     for (let i = 0; i < X.length; i += 3) { O[i] = X[i]; O[i + 1] = X[i + 1]; O[i + 2] = X[i + 2]

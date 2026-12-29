@@ -43,8 +43,10 @@ function spray(n, dt) {
   const [x, y] = wand(); for (owed += n * dt; owed >= 1; owed--) { const tx = rnd(-.08, 1.08) * w, ty = rnd(-.1, 1) * h, f = rnd(.75, 1.05) * DRAG; add(x + rnd(-14, 14), y + rnd(-14, 14), (tx - x) * f, (ty - y) * f, grain(), rnd(1.7, 3.1), true) }
 }
 const DRAG = 1.2
-function frame(now) {
-  raf = requestAnimationFrame(frame); if (!begun) { last = now; return }
+function frame(now) { raf = requestAnimationFrame(frame); beat(now) }
+/** one picture further. The village calls this before it draws its own, so that both show her at the very same moment; a second call for the same picture does nothing */
+export function beat(now) {
+  if (!begun) { last = now; return } if (now <= last) return
   const dt = Math.min(burst < 0 ? .05 : .1, (now - last) / 1000); last = now; time += dt
   if (burst < 0 && loaded && (time > RISE + REST || now - born > 9000)) { burst = 0; shower(); box.classList.add('open'); done() }
   if (burst >= 0) burst += dt
@@ -57,7 +59,7 @@ function frame(now) {
   if (burst < 0) trail(time < RISE ? 210 : 50, dt); else if (burst < SPRAY) spray((w < 700 ? 560 : 1030) * smooth(clamp(burst / .7)) * (1 - burst / SPRAY), dt)      // a few grains first, then more and more
   const c = burst - DAWN
   if (c > 0) night.style.opacity = 1 - smooth(clamp(c / CLEAR))      // all of the sky at once: no edge, no shape
-  if (burst >= 0 && dawn) { const f = 1 - smooth(clamp((burst - DAWN) / 2.6)); world.style.filter = f > .01 ? `blur(${(f * 16).toFixed(1)}px)` : ''; world.style.scale = f > .01 ? 1 + .05 * f : ''; if (burst > (w < h ? DAWN + CLEAR + .7 : GONE)) wide() }      // on an upright screen the card covers her, so it waits until she is no longer drawn in front      // a little larger while blurred, so its soft edge stays out of sight
+  if (burst >= 0 && dawn) { const f = 1 - smooth(clamp((burst - DAWN) / 2.6)); world.style.filter = f > .003 ? `blur(${(f * 16).toFixed(2)}px)` : ''; world.style.scale = f > .0005 ? 1 + .05 * f : ''; if (burst > (w < h ? DAWN + CLEAR + .7 : GONE)) wide() }      // on an upright screen the card covers her, so it waits until she is no longer drawn in front      // a little larger while blurred, so its soft edge stays out of sight
   A.setTransform(k, 0, 0, k, 0, 0); A.clearRect(0, 0, w, h); A.globalCompositeOperation = 'lighter'
   dust = dust.filter(p => { p.l += dt / p.d; if (p.l >= 1) return false; const drag = Math.exp(-dt * (p.spray ? DRAG : .6)); p.vx *= drag; p.vy = p.vy * drag + dt * (p.spray ? 26 : 13); p.x += p.vx * dt; p.y += p.vy * dt
     // the spray sways a little as it sinks, each grain slowly smaller and fainter, and is gone with the night

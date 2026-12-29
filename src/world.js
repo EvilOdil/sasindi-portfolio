@@ -314,6 +314,7 @@ export async function createWorld(canvas, onProgress) {
     }
   })()
   function frame(dt, time, still) {
+    if (S.arrive < LAND) S.arrive += dt      // before anything is placed: her turn and her height must be of the same moment
     const k = still ? 1 : 1 - Math.exp(-dt * 3.2), was = S.y
     S.y += (S.target - S.y) * k; const y = S.y
     S.far = Math.max(S.far || 0, y); U.uFront.value = S.far
@@ -349,7 +350,6 @@ export async function createWorld(canvas, onProgress) {
     P.torso.rotation.set(.05 * sw, swept(sweep, 8) * show, 0)
     her.position.y += still ? .27 : hover
     // out of the opening she floats the last little way straight down and comes to rest: already moving when the night thins enough to see her, slower and slower, no lean
-    if (S.arrive < LAND) S.arrive += dt
     const aloft = S.arrive < LAND ? (1 - S.arrive / LAND) ** 3 : 0; her.position.y += .85 * aloft
     girl.head.rotation.set(-.34 * S.glance - .06 * rd + .02 * br + .22 * fly - .03 * sst(y, 301, 304) + S.look.y * .18 * (1 - moving), -S.look.x * .45 * (1 - moving) * (1 - show * .85) - (S.gaze || 0) * .10 + (show - (S.gaze || 0)) * .1,   // a glance at her hand, then straight at us
       .02 * br)

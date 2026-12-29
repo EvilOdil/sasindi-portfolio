@@ -31,7 +31,7 @@ function crocus() {
 const sprigGeo = () => { const p = [], t = [], idx = []; for (let i = 0; i < 3; i++) for (const v of [0, 1]) { p.push(i / 2, -.16 * (i / 2) ** 2, (v - .5) * .86); t.push(i / 2 * .5, v) } for (const i of [0, 2]) idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(idx); return g }
 
 /** the rose beds in the court of the castle: x, metres along the path, size, colour of the roses */
-export const BEDS = [-1, 1].flatMap(s => [165, 169].flatMap(y => [[s * 6, y + 1, 1.3, [.60, .585, .56]], [s * 8, y, 1.4, [.46, .030, .050]]]))
+export const BEDS = [-1, 1].flatMap(s => [165, 169].flatMap(y => [[s * 6, y + 1, 1.3, [.60, .585, .56]], [s * 8, y, 1.4, [.60, .026, .044]]]))
 
 /** list: flowers.json; material: how things outdoors are drawn (nature.js); climb: places in the ivy of the castle [x, metres, height, out x, out z]; settle: where the bushes inside have been lifted to */
 export function createFlowers({ list, material, sprig, uTime, glow, climb, lift, mobile }) {
@@ -64,9 +64,11 @@ export function createFlowers({ list, material, sprig, uTime, glow, climb, lift,
     const on = (e, a, f = 1) => { const v = [Math.cos(a) * Math.cos(e) * c[0] * f, Math.sin(e) * c[1] * f, Math.sin(a) * Math.cos(e) * c[0] * f]; return [x + v[0], 16 + c[1] * .92 + v[1], y - v[2], v] }
     for (let i = 0, n = mobile ? 230 : 360; i < n; i++) { const e = Math.asin(1 - 1.62 * (i + .5) / n), a = i * 2.39996 + R() * .5, [X, h, Y, v] = on(e, a, .93 + .1 * R()), q = .75 + .5 * R(), up = .55 + .45 * Math.max(0, Math.sin(e)), s = 1 / (.35 + Math.max(0, Math.sin(e))); leaves[0].push([X, h, -Y, R() * 6.283, .27 + .12 * R(), v[0] / c[0] * s * .9 + (R() - .5) * .6, v[2] / c[0] * s * .9 + (R() - .5) * .6, .17 * q * up, .25 * q * up, .12 * q * up, R() < .5 ? 0 : .5, 0]) }
     for (let i = 0, n = 17; i < n; i++) { const e = .12 + 1.3 * ((i * .618 + R() * .2) % 1), a = i * 2.39996 + R() * .6, [X, h, Y, v] = on(e, a, 1.02), q = .82 + .3 * R(); plant(3, X, Y, h, .062 + .024 * R(), tone.map(t => t * q), v[0] * .8, -v[2] * .8, null, 0) } }
+  // a red rose is red also by candle and by moonlight; what the light of the place does is only a little lighter or darker
+  const red = (c, low, more, blue) => c[0] > 2 * c[1] ? (r => [r, r * .050, r * blue])(low + more * Math.min(1, Math.max(...c) / .16)) : null
   const pale = v => { const l = Math.max(...v); return v.map(c => c + (l - c) * .06) }
-  each('ballroom', (x, y, h, r, c, lx, ly, g) => plant(3, x, y, h + lift(x, y, h), r * .84, pale(c), lx, ly, g, 2))
-  each('terrace', (x, y, h, r, c, lx, ly, g) => plant(mobile ? 3 : 4, x, y, h + lift(x, y, h), r * .80, pale(c).map(v => v * 1.2 + .003), lx, ly, g, 1, 3))
+  each('ballroom', (x, y, h, r, c, lx, ly, g) => plant(3, x, y, h + lift(x, y, h), r * .84, red(c, .30, .20, .055) || pale(c), lx, ly, g, 2))
+  each('terrace', (x, y, h, r, c, lx, ly, g) => plant(mobile ? 3 : 4, x, y, h + lift(x, y, h), r * .80, red(c, .21, .17, .085) || pale(c).map(v => v * 1.2 + .003), lx, ly, g, 1, 3))
   // small white roses in the ivy of the castle
   for (const [x, y, h, nx, nz] of climb) { const k = .85 + .3 * R(), r = .046 + .03 * R(); plant(3, x + nx * .16, y - nz * .16, h, r, [.50 * k, .49 * k, .47 * k], nx * .7 + (R() - .5) * .3, -nz * .7, null, 0) }
   // crocuses push up through the snow beside the road, a few at first, more towards the bridge

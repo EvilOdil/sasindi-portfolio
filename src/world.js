@@ -7,7 +7,11 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { createGirl } from './girl.js'
 import { createHills } from './hills.js'
 import { createDoor, createTrough, createUrns } from './doors.js'
+import { px, gz } from './land.js'
+import { createSides } from './drape.js'
 import { createGlass } from './glass.js'
+import { createFountain, RODS } from './fountain.js'
+import { createLibrary, clear, heal } from './library.js'
 import { createColumns } from './columns.js'
 import { createFlowers, BEDS } from './flowers.js'
 import { createLamps, oldLamps } from './lamps.js'
@@ -117,7 +121,8 @@ export async function createWorld(canvas, onProgress) {
   // leaves are pictures of sprigs in the light of the leaf they stand for; from afar they fill out a little, or the crowns would grow thin
   const LEAVES = `float far=max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*60.,whole=diffuseColor.a*(1.+min(far,3.)*.45);diffuseColor.a=clamp((whole-.5)/max(fwidth(whole),.02)+.5,0.,1.);if(diffuseColor.a<.03)discard;lit*=diffuseColor.rgb*1.75;`
   // the walls of the ballroom are slabs of polished marble: the candles beside the doors and between the windows pool on them softly, a low skirting runs round under a line of gold, and the chandeliers lie in the polish
-  const POLISH = `if(vAt.z>-216.&&vAt.z<-180.&&vAt.y<16.03&&vAt.y>15.9){vec2 d=vec2(vAt.x,-vAt.z)-vec2(-6.,198.);lit*=1.+1.1*exp(-dot(d,d)*1.5);}      // the shade that the globe taken out of the library had left on its boards
+  const POLISH = `if(vAt.z<-294.015&&vAt.z>-295.31&&abs(vAt.x)<3.8&&vAt.y>16.02&&vAt.y<24.6){vec3 nn=normalize(cross(dFdx(vAt),dFdy(vAt)));float h=vAt.y-16.;lit=vec3(.40,.285,.165)*(.70+.30*smoothstep(0.,3.,h)-.16*smoothstep(-294.1,-295.2,vAt.z)+.10*abs(nn.x));}
+        else if(vAt.z<-293.70&&vAt.z>-294.11&&abs(vAt.x)<4.&&vAt.y>16.02&&vAt.y<24.9)lit=max(lit,vec3(.20,.115,.036));      // within the arch of the glass doors the stone is pale and even
         if(vAt.z<-250.&&vAt.z>-295.3&&vAt.y<26.&&(vAt.z<-294.03&&abs(vAt.x)>6.||abs(vAt.x)>16.03&&vAt.z>-294.))lit=max(lit,vec3(.17,.115,.060));      // the depth of the windows is not left black
         if(vAt.z<-249.7&&vAt.z>-294.1){float side=step(abs(abs(vAt.x)-16.),.03),end=max(step(abs(vAt.z+294.),.03),step(abs(vAt.z+249.8),.03));vec3 nn=abs(normalize(cross(dFdx(vAt),dFdy(vAt))));
         if(side*step(.9,nn.x)+end*step(.9,nn.z)>.5){bool s=nn.x>.9;float u=s?vAt.z+271.9:vAt.x,h=abs(vAt.y-16.),px=max(length(dFdx(vAt)),length(dFdy(vAt)));vec2 q=vec2(u/2.4+.5,h/2.7),id=floor(q),e=min(fract(q),1.-fract(q))*vec2(2.4,2.7);
@@ -135,7 +140,7 @@ export async function createWorld(canvas, onProgress) {
       // tint and fog per vertex: the meshes are dense, and pixels are what integrated GPUs run out of
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;uniform float uShow;${DECL}${SKY}`).replace('#include <project_vertex>', `#include <project_vertex>
         vec3 w=(modelMatrix*vec4(transformed,1.)).xyz,ray=w-cameraPosition;float dist=length(ray);vCold=${interior ? '0.' : 'smoothstep(62.,96.,-w.z)'};
-        vFog=vec4(skyCol(normalize(vec3(ray.x,abs(ray.y)*.35+dist*.02,ray.z))),mix(1.,(1.-exp(-pow(dist*uFog,1.25)))*${interior ? '.55' : '1.'},uShow));${interior ? WING : ''}${first ? ROPE : ''}`)
+        vFog=vec4(skyCol(normalize(vec3(ray.x,abs(ray.y)*.35+dist*.02,ray.z))),mix(1.,(1.-exp(-pow(dist*uFog,1.25)))*${interior ? '.55' : '1.'},uShow));${interior ? WING : ''}${first ? ROPE + RODS : ''}`)
       const walls = !interior && !first      // forest and castle: their stonework is drawn in the pixels
       if (hollow || walls || interior) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('vFog=vec4(', 'vAt=w;vFog=vec4(')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;${hollow || walls || interior ? 'varying vec3 vAt;uniform sampler2D uMarble;uniform float uOpen,uFront;' + LAMP : ''}`)
@@ -176,16 +181,16 @@ export async function createWorld(canvas, onProgress) {
   sky.frustumCulled = false; sky.renderOrder = 9;   // last, so only the sky you can see is painted
   scene.add(sky)
 
-  // what leaves the library: x, metres along the path, how far about, how high
-  const SPARE = [[-6, 198, .95, 2.4], [-3.3, 204.3, .45, 1], [3.8, 197.5, .45, 1], [-5.15, 189.1, .45, 1]]
   // the last two lamps of the forest change sides, so that right and left take turns all the way from here to the door: y, the post's x, the middle of the road
   const CROSS = [[127, -1.86, .44], [136, 2.627, .327]]
   const outside = new THREE.Group(), inside = new THREE.Group(); scene.add(outside, inside)
   const nature = createNature({ U, SKY, DECL, land, light: lights, stones, turf, bark, sprig, shown, mobile: MOBILE })
   // the big blank boards of the shops go too; details.js hangs small ones
+  // the fence beside the last cottage began and broke off in the middle of the grass: its posts and rails go, the flowers behind it stay
+  const FENCE = { z: [46.9, 64.4], piece: ({ min, max, mid, size }) => { const y = -mid[2], off = Math.abs(mid[0] - px(y) - 3.3), h = mid[1] - gz(px(y) + 3.3, y); return h > -.2 && h < 1.4 && (off < .22 && size[1] > .8 && size[1] < 1.4 && Math.max(size[0], size[2]) < .22 || off < .7 && size[2] > 1.1 && size[2] < 8.6 && size[0] < 2.6 && size[1] < 1.6 && h > .2) && 'drop' } }
   const LIT = extData.lights.filter(l => l[6] === 1.5 || l[6] === 1 && l[7] === 'village'), TERRACE = Array.from({ length: 8 }, (_, i) => [-Math.cos(i * Math.PI / 7) * 13.6, 304 + Math.sin(i * Math.PI / 7) * 13.6])      // every lamp whose head lamps.js makes anew
-  tidy(ext.scene, oldLamps(LIT.filter(l => l[1] < 76)).concat(BOARDS.map(([x, h, z]) => ({ z: [-z - .6, -z + .6], piece: ({ mid, size }) => Math.hypot(mid[0] - x, mid[1] - h, mid[2] - z) < .15 && Math.max(...size) < 1.1 && 'drop' }))))
-  outside.add(settle(ext.scene, matE), nature.root)
+  tidy(ext.scene, oldLamps(LIT.filter(l => l[1] < 76)).concat(BOARDS.map(([x, h, z]) => ({ z: [-z - .6, -z + .6], piece: ({ mid, size }) => Math.hypot(mid[0] - x, mid[1] - h, mid[2] - z) < .15 && Math.max(...size) < 1.1 && 'drop' })), FENCE))
+  outside.add(settle(ext.scene, matE), nature.root, createFountain(U.uTime))
 
   // ---- candle and lantern glows
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.1, 'rgba(255,255,255,.5)'); r.addColorStop(.35, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })()
@@ -239,7 +244,7 @@ export async function createWorld(canvas, onProgress) {
     const m = new THREE.MeshBasicMaterial({ vertexColors: true })
     const wax = paint(new THREE.CylinderGeometry(.034, .036, .22, 8).translate(0, 1.76, 0), y => y > 1.8 ? [1.5, 1.15, .7] : [.8, .6, .36]), flame = paint(new THREE.SphereGeometry(.022, 8, 6).scale(1, 2.2, 1).translate(0, 1.93, 0), () => [5, 3.4, 1.5])
     for (const [x, y] of LAMPS) { const o = new THREE.Group(); o.position.set(x, 16, -y); for (const a of [0, 2, 4]) for (const g of [wax, flame]) { const c = new THREE.Mesh(g, m); c.position.set(Math.cos(a) * .12, 0, -Math.sin(a) * .12); o.add(c) } inside.add(o) } }
-  const doors = [createDoor({ half: 2.2, spring: 4.4, z: -247.55, from: 246.95, to: 249.85 }), createDoor({ half: 3, spring: 5, z: -294.45, from: 293.95, to: 295.3, open: true })], glass = createGlass(), URNS = [[-5.5, 298.5], [5.5, 298.5], [-5.5, 303], [5.5, 303]]; inside.add(...doors, glass, createTrough([0, -304]), createUrns(URNS))
+  const doors = [createDoor({ half: 2.2, spring: 4.4, z: -247.55, from: 246.95, to: 249.85 }), createDoor({ half: 3, spring: 5, z: -294.45, from: 293.95, to: 295.3, open: true })], glass = createGlass(), sides = createSides(), URNS = [[-5.5, 298.5], [5.5, 298.5], [-5.5, 303], [5.5, 303]]; inside.add(...doors, glass, sides, createTrough([0, -304]), createUrns(URNS))
   const flowers = createFlowers({ list: blooms, material: nature.material, sprig, uTime: U.uTime, glow: nature.glow, climb: nature.climb, lift: (x, y) => y < 300 && y > 296 ? 0 : y < 296 ? .4 : Math.hypot(x, y - 304) > 11.1 && y > 304.6 ? .4 : 0, mobile: MOBILE }), columns = createColumns(marble), lamps = createLamps({ outdoor: LIGHTS, terrace: TERRACE.map(p => Math.hypot(Math.abs(p[0]) - ASIDE[0], p[1] - ASIDE[1]) < .3 ? [Math.sign(p[0]) * ASIDE[2], ASIDE[3]] : p), material: nature.material, due: LAMP }); outside.add(flowers.outside, lamps.outside); inside.add(flowers.inside, columns, lamps.inside)
   const trail = createTrail([0, -300], dots, glowTex, glint()); allPts.push(trail.lamps)
   inside.add(createHills([0, -300], MOODS.at(-1)[2], MOBILE, trail), trail.root)
@@ -278,15 +283,16 @@ export async function createWorld(canvas, onProgress) {
     const curtain = (from, to) => ({ min, max, size }) => { const a = Math.min(Math.abs(min[0]), Math.abs(max[0])), b = Math.max(Math.abs(min[0]), Math.abs(max[0])); return min[0] * max[0] > 0 && a > from - .1 && b < to + .1 && (size[1] > 9 || (size[1] < .5 && min[1] > 18.9 && max[1] < 19.8 && size[0] > .4)) && 'drop' }
     // the two thin gold outlines on the wall either side of the way out: bars and the knobs at their corners
     const bare = ({ mid, size }) => { const x = Math.abs(mid[0]), flat = size[1] < .2 && Math.min(Math.abs(mid[1] - 17), Math.abs(mid[1] - 24)) < .1, tall = size[1] > 6.8 && size[1] < 7.3 && size[0] < .2; return x > 5.1 && x < 6.9 && size[0] < 1.8 && size[2] < .2 && (flat || tall) && 'drop' }
+    const SPOTS = []
     // the lectern goes as well: it stood where the cards of the library hang
     tidy(g.scene, [...oldLamps(TERRACE.map(([x, y]) => [x, y, 18.62, 1, 1, 1, 1.5])), { z: [198.8, 200.2], piece: ({ min, max, mid, size }) => Math.hypot(mid[0] - 2.5, mid[2] + 199.5) < .2 && min[1] > 15.9 && max[1] < 17.4 && size[0] < 1.1 && size[2] < 1.1 && size[1] > .3 && 'drop' },
       { z: [249.3, 249.79], piece: curtain(1.1, 3.4) }, { z: [293.5, 293.97], piece: curtain(1.9, 4.2) }, { z: [293.8, 294.1], piece: bare },
       // and the rays of gold high over that door
       { z: [293.4, 294.1], piece: ({ mid, size }) => { const r = Math.hypot(mid[0], mid[1] - 28); return r > .8 && r < 2.6 && Math.max(...size) < 1.6 && 'drop' } },
-      // the curtains along the sides hung half in the wall: they come out into the room
-      { z: [250, 293.9], piece: ({ mid, size }) => Math.abs(mid[0]) > 15.5 && Math.abs(mid[0]) < 16.4 && [-17.6, -10.6, -3.5, 3.5, 10.6, 17.6].some(o => [-2.1, 2.1].some(q => Math.abs(-mid[2] - 271.9 - o - q) < .85)) && size[2] < 2 && (size[1] > 7.5 || (Math.max(...size) < .9 && mid[1] > 18.8 && mid[1] < 20)) && [-.32 * Math.sign(mid[0]), 0, 0] },
-      // the library was a little full: one of its two globes and three piles of loose books go
-      { z: [186, 213], piece: ({ min, max, mid, size }) => min[1] > 15.93 && mid[1] > 16.03 && Math.max(...size) < 2.4 && SPARE.some(([x, y, r, h]) => Math.hypot(mid[0] - x, mid[2] + y) < r && max[1] < 16 + h) && 'drop' },
+      // the curtains along the sides hung half in the wall, stiff and dull: drape.js hangs new ones
+      { z: [250, 293.9], piece: ({ mid, size }) => Math.abs(mid[0]) > 15.5 && Math.abs(mid[0]) < 16.4 && [-17.6, -10.6, -3.5, 3.5, 10.6, 17.6].some(o => [-2.1, 2.1].some(q => Math.abs(-mid[2] - 271.9 - o - q) < 1)) && size[2] < 2 && (size[1] > 7.5 || (Math.max(...size) < .9 && mid[1] > 18.8 && mid[1] < 20)) && 'drop' },
+      // the books that lay on the library's floor, two of its chairs, its old tables and curtains (library.js)
+      ...clear(SPOTS),
       // the columns of the ballroom and the urns of the terrace make way for finer ones (columns.js, doors.js)
       { z: [249.4, 294.6], piece: ({ min, max, mid, size }) => { const d = Math.abs(Math.abs(mid[0]) - 14.9), y = (-mid[2] - 250.4) / 43 * 7; return d < .12 && Math.abs(y - Math.round(y)) < .02 && Math.max(size[0], size[2]) < 2.1 && min[1] > 15.9 && max[1] < 25.4 && 'drop' } },
       { z: [297.5, 304], piece: ({ min, max, mid, size }) => URNS.some(([x, y]) => Math.hypot(mid[0] - x, mid[2] + y) < .85) && Math.max(...size) > .25 && size[0] < 2 && min[1] > 15.7 && mid[1] < 16.95 && mid[1] > 16.05 && max[1] < 17.4 && 'drop' },
@@ -294,11 +300,12 @@ export async function createWorld(canvas, onProgress) {
       { z: [303, 318.5], piece: ({ min, max, mid, size }) => { const s = Math.sign(mid[0]); if (Math.hypot(mid[0] - s * ASIDE[0], mid[2] + ASIDE[1]) < .3 && Math.max(size[0], size[2]) < 1.3 && (size[0] > .7 || min[1] > 17.2)) return [s * (ASIDE[2] - ASIDE[0]), 0, ASIDE[1] - ASIDE[3]]; const d = Math.hypot(mid[0], mid[2] + 304); return min[1] > 15.7 && max[1] > 16.03 && mid[1] < 17.6 && Math.max(...size) < .6 && d > 11.1 && d < 13.38 && mid[2] < -304.6 ? .4 : 0 } },
       // and the bushes of the ballroom into their pots (details.js)
       ...[253, 266, 278, 291].map(y => ({ z: [y + .8, y + 3.1], piece: ({ min, mid, size }) => min[1] > 15.65 && mid[1] < 17.4 && Math.max(...size) < 1.2 && -mid[2] > y + .85 && Math.abs(Math.abs(mid[0]) - 11.8) < 1.5 ? .4 : 0 }))])
-    inside.add(settle(g.scene, matI), glows([...intData.lights.map(l => Math.hypot(Math.abs(l[0]) - ASIDE[0], l[1] - ASIDE[1]) < .3 ? [Math.sign(l[0]) * ASIDE[2], ASIDE[3], ...l.slice(2)] : l), ...LAMPS.flatMap(([x, y]) => [...[0, 2, 4].map(a => [x + Math.cos(a) * .12, y + Math.sin(a) * .12, 17.937, 1, .58, .22, .55]), [x, y, 18.2, 1, .58, .22, 1.4]])]))
+    heal(g.scene, SPOTS)
+    inside.add(createLibrary(), settle(g.scene, matI), glows([...intData.lights.map(l => Math.hypot(Math.abs(l[0]) - ASIDE[0], l[1] - ASIDE[1]) < .3 ? [Math.sign(l[0]) * ASIDE[2], ASIDE[3], ...l.slice(2)] : l), ...LAMPS.flatMap(([x, y]) => [...[0, 2, 4].map(a => [x + Math.cos(a) * .12, y + Math.sin(a) * .12, 17.937, 1, .58, .22, .55]), [x, y, 18.2, 1, .58, .22, 1.4]])]))
     // polished ballroom floor: the room again, mirrored, under a translucent floor
     const pick = n => g.scene.getObjectByName(n)
     pick('ballfloor').removeFromParent(); floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 45, 12, 18).rotateX(-Math.PI / 2), marbled()); floor.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(floor.geometry.attributes.position.count * 3).fill(.5), 3)); floor.position.set(0, 16, -272.3); floor.renderOrder = 2; inside.add(floor)
-    const flip = new THREE.Group(); flip.scale.y = -1; flip.position.y = 32 - .03; const twin = pick('ballroom').clone(); g.scene.updateMatrixWorld(true); twin.matrix.copy(pick('ballroom').matrixWorld); twin.matrixAutoUpdate = false; twin.traverse(o => { if (o.isMesh) o.material = worn(o, matM) }); flip.add(twin, ...[...doors, glass, columns, flowers.hall, ...details.mirrored].map(d => d.clone())); inside.add(flip); floor.userData.flip = flip; floor.userData.ways = [glass, flip]
+    const flip = new THREE.Group(); flip.scale.y = -1; flip.position.y = 32 - .03; const twin = pick('ballroom').clone(); g.scene.updateMatrixWorld(true); twin.matrix.copy(pick('ballroom').matrixWorld); twin.matrixAutoUpdate = false; twin.traverse(o => { if (o.isMesh) o.material = worn(o, matM) }); flip.add(twin, ...[...doors, glass, sides, columns, flowers.hall, ...details.mirrored].map(d => d.clone())); inside.add(flip); floor.userData.flip = flip; floor.userData.ways = [glass, flip]
     size()
   })
 

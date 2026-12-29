@@ -34,6 +34,20 @@ export function createDetails(material) {
   const inner = ashlar.clone(); inner.uniforms = ashlar.uniforms; inner.vertexShader = ashlar.vertexShader.replace('.40,.355,.42', '.54,.42,.36')
   for (const x of [2.5, -2.88]) { put(outside, new THREE.BoxGeometry(.72, 2.4, .42), inner, x, H - .12, -161.92); put(outside, new THREE.BoxGeometry(.60, .06, 1.3), snow, x, H + 1.02, -161.2)
     put(outside, new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(.38, .09, .23), snow, x, H + 1.07, -161.92); put(outside, new THREE.BoxGeometry(.78, .05, .48), snow, x, H + 1.09, -161.92) }
+  // Half way over the bridge the road changes, as the events she hosted give way to those she chaired: a carved band lies across it, then a round star, and from there a finer walk edged with old gold leads on to the gate.
+  // It only tints the paving under it (twice the picture times this colour, so .5 leaves it alone), and so keeps its light, its joints and its snow
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.96, 14.4).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, vertexShader: 'varying vec2 p;varying float far;void main(){vec4 w=modelMatrix*vec4(position,1.);p=vec2(w.x,-w.z);w=viewMatrix*w;far=-w.z;gl_Position=projectionMatrix*w;}',
+      fragmentShader: `varying vec2 p;varying float far;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}
+      float line(float d,float w){float e=max(fwidth(d),.002);return (1.-smoothstep(w,w+e*1.5,abs(d)))*min(1.,2.*w/e);}
+      void main(){vec3 gold=vec3(1.02,.76,.36),dark=vec3(.36,.36,.43),pale=vec3(.60,.565,.55);vec3 c=vec3(.5);float px=max(fwidth(p.x),fwidth(p.y));
+      float b=p.y-148.1;if(abs(b)<.30){float d=abs(fract(p.x/.5)-.5)*.5+abs(b);c=mix(dark,pale,1.-smoothstep(.13,.13+px*1.5,d));}
+      c=mix(c,gold,max(line(abs(b)-.30,.016),line(abs(b)-.235,.007)));
+      vec2 q=p-vec2(0.,149.75);float r=length(q),a=atan(q.x,q.y);
+      if(r<1.12){float k=abs(fract(a/6.28318*8.+.5)-.5)*2.,big=mod(floor(a/6.28318*8.+.5),2.),tip=big<.5?.92:.62,ray=tip*(1.-k)/(1.+k*.9);c=mix(vec3(.43,.43,.50),pale*(fract(a/6.28318*8.+.5)<.5?1.16:.95),1.-smoothstep(ray-px,ray+px,r));}
+      c=mix(c,gold,max(line(r-1.12,.018),line(r-1.02,.007)));
+      float on=smoothstep(1.13,1.16,r)*step(149.75,p.y);if(on>.5&&abs(p.x)<.98){vec2 g=vec2(p.x+p.y,p.x-p.y)/.62,id=floor(g),f=abs(fract(g)-.5);float j=smoothstep(.47-px,.49,max(f.x,f.y))*(1.-smoothstep(.02,.09,px));c=mix(pale*(.93+.13*h(id)),vec3(.40,.40,.46),j*.7);}
+      if(on>.5)c=mix(c,gold,max(line(abs(p.x)-.98,.016),line(abs(p.x)-1.07,.007)));
+      float calm=(1.-smoothstep(9.,24.,far))*smoothstep(161.7,160.6,p.y);gl_FragColor=vec4(mix(vec3(.5),c,calm*.92),1.);}` })); m.position.set(0, H + .092, -154.8); outside.add(m) }
   // the lamp posts stood on rough blocks: each gets a turned foot of cast iron, and where it has snowed a drift about it (posts as in blender/world.py)
   const iron = material('w=position;vec3 n=normalize(normal);vCol=vec3(.052,.054,.070)*(.45+.75*max(n.y,0.)+1.5*pow(max(dot(n,normalize(vec3(-.55,.5,.65))),0.),4.));', ''), drift = material('w=position;float low=smoothstep(116.,150.,-w.z);vCol=vec3(.60,.64,.78)*mix(.40,.80,low)*(.70+.24*normal.y+.10*normal.z);', '')
   const footing = lathe([[.235, -.05], [.235, .045], [.212, .065], [.212, .125], [.165, .16], [.125, .25], [.098, .34], [.074, .5], [.084, .525], [.084, .55], [.062, .585], [.050, .80], [.046, .82]], 28), heap = new THREE.SphereGeometry(1, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2)

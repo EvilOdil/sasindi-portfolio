@@ -6,7 +6,10 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { createGirl } from './girl.js'
 import { createHills } from './hills.js'
-import { createDoor, createTrough } from './doors.js'
+import { createDoor, createTrough, createUrns } from './doors.js'
+import { createGlass } from './glass.js'
+import { createColumns } from './columns.js'
+import { createFlowers, BEDS } from './flowers.js'
 import { tidy } from './tidy.js'
 import { createNature } from './nature.js'
 import { BOARDS, createDetails } from './details.js'
@@ -59,7 +62,7 @@ export async function createWorld(canvas, onProgress) {
   // what the ground is laid with, and the light that lies on it (nature.js)
   const cloth = n => new THREE.TextureLoader().loadAsync(`/world/${n}.webp`).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t })
   const light = fetch('/world/light.bin').then(async r => { if (!r.ok) throw new Error(`light: ${r.status}`); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) })
-  const [ext, cast, extData, land, lights, stones, turf, bark, sprig, marble, scenes] = await Promise.all([village, load('cast'), json('ext'), json('land'), light, cloth('stones'), cloth('turf'), cloth('bark'), cloth('sprig'), cloth('marble'), cloth('scenes')])
+  const [ext, cast, extData, land, lights, stones, turf, bark, sprig, marble, scenes, blooms] = await Promise.all([village, load('cast'), json('ext'), json('land'), light, cloth('stones'), cloth('turf'), cloth('bark'), cloth('sprig'), cloth('marble'), cloth('scenes'), json('flowers')])
   const PATH = extData.path, Y0 = extData.y0
   const at = (y, o = new THREE.Vector3()) => { const t = clamp(y - Y0, 0, PATH.length - 1.001), i = t | 0, f = t - i, a = PATH[i], b = PATH[i + 1]; return o.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), -y) }
 
@@ -112,18 +115,30 @@ export async function createWorld(canvas, onProgress) {
         if(abs(nn.y)<.6&&seen>0.){vec2 b=vec2((abs(nn.x)>abs(nn.z)?vAt.z:vAt.x)/.94,vAt.y/.47);float row=floor(b.y);b.x+=.5*mod(row,2.)+.21*sin(row*2.3);vec2 id=vec2(floor(b.x),row),f=fract(b);float r=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5);vec2 e=min(f,1.-f)*vec2(.94,.47);float joint=1.-smoothstep(.010+px*.4,.030+px*1.4,min(e.x,e.y));lit*=1.+seen*((r-.5)*.16-.30*joint+.05*smoothstep(.05,.0,abs(f.y-.9)));}}`
   // leaves are pictures of sprigs in the light of the leaf they stand for; from afar they fill out a little, or the crowns would grow thin
   const LEAVES = `float far=max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*60.,whole=diffuseColor.a*(1.+min(far,3.)*.45);diffuseColor.a=clamp((whole-.5)/max(fwidth(whole),.02)+.5,0.,1.);if(diffuseColor.a<.03)discard;lit*=diffuseColor.rgb*1.75;`
+  // the walls of the ballroom are slabs of polished marble: the candles beside the doors and between the windows pool on them softly, a low skirting runs round under a line of gold, and the chandeliers lie in the polish
+  const POLISH = `if(vAt.z>-216.&&vAt.z<-180.&&vAt.y<16.03&&vAt.y>15.9){vec2 d=vec2(vAt.x,-vAt.z)-vec2(-6.,198.);lit*=1.+1.1*exp(-dot(d,d)*1.5);}      // the shade that the globe taken out of the library had left on its boards
+        if(vAt.z<-250.&&vAt.z>-295.3&&vAt.y<26.&&(vAt.z<-294.03&&abs(vAt.x)>6.||abs(vAt.x)>16.03&&vAt.z>-294.))lit=max(lit,vec3(.17,.115,.060));      // the depth of the windows is not left black
+        if(vAt.z<-249.7&&vAt.z>-294.1){float side=step(abs(abs(vAt.x)-16.),.03),end=max(step(abs(vAt.z+294.),.03),step(abs(vAt.z+249.8),.03));vec3 nn=abs(normalize(cross(dFdx(vAt),dFdy(vAt))));
+        if(side*step(.9,nn.x)+end*step(.9,nn.z)>.5){bool s=nn.x>.9;float u=s?vAt.z+271.9:vAt.x,h=abs(vAt.y-16.),px=max(length(dFdx(vAt)),length(dFdy(vAt)));vec2 q=vec2(u/2.4+.5,h/2.7),id=floor(q),e=min(fract(q),1.-fract(q))*vec2(2.4,2.7);
+          vec3 m=texture2D(uMarble,q*.42+id*.37).rgb;m=mix(vec3(.74,.72,.70),m,.42);float joint=smoothstep(.010+px,.0,min(e.x,e.y))*.13*(1.-smoothstep(.04,.14,px));
+          float c=s?abs(mod(u+3.525,7.05)-3.525):abs(abs(u)-4.8);vec2 d=vec2(c,h-3.9);float pool=exp(-dot(d,d*vec2(1.,.55))*.42);
+          float l=.55*mix(.84,1.,smoothstep(0.,2.6,h))*mix(1.,.62,smoothstep(7.,15.,h))+.62*pool;vec3 v=normalize(vAt-cameraPosition),r=reflect(v,s?vec3(-sign(vAt.x),0.,0.):vec3(0.,0.,sign(vAt.z+272.)));float gleam=0.;for(int i=0;i<5;i++){vec3 a=vec3(i==0?0.:(i<3?-7.5:7.5),vAt.y>0.&&vAt.y<16.?8.:24.,-(i==0?272.:(i==1||i==3)?260.:284.));vec3 k=(a-vAt)*vec3(1.,.35,1.);gleam+=pow(max(0.,dot(normalize(r*vec3(1.,.35,1.)),normalize(k))),130.);}
+          lit=m*vec3(.66,.43,.215)*l*(1.-joint)+vec3(1.,.74,.42)*gleam*.13;if(h<.40)lit=mix(m*vec3(.30,.18,.095)*(.75+.5*pool),vec3(.46,.27,.08)*(.8+.6*pool),smoothstep(.355-px,.36,h)*smoothstep(.40,.395-px,h));}
+
+        // whatever is gilded on them, the arches above all, is of one smooth pale gold
+        else if(max(abs(vAt.x)-15.2,max(-vAt.z-293.1,250.6+vAt.z))>0.&&abs(vAt.y-16.)<9.2&&lit.r>lit.b*2.6&&lit.r<1.2&&lit.g<lit.r*.72||abs(abs(vAt.x)-11.8)<.6&&abs(vAt.y-16.)<2.12&&vAt.y>7.&&lit.r>lit.b*2.6&&lit.r<1.2&&lit.g<lit.r*.72)lit=vec3(.31,.160,.042)*(.62+.34*nn.y+.30*abs(normalize(vAt-cameraPosition).z*nn.z+normalize(vAt-cameraPosition).x*nn.x)+.26*max(nn.x,nn.z));}`
   const baked = (interior, show = { value: 1 }, hollow = false, first = false, leafy = false) => {
     const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...leafy && { map: sprig, alphaToCoverage: true } })
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, U, { uShow: show, uOpen: open })
+      Object.assign(s.uniforms, U, { uShow: show, uOpen: open, uMarble: { value: marble } })
       // tint and fog per vertex: the meshes are dense, and pixels are what integrated GPUs run out of
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;uniform float uShow;${DECL}${SKY}`).replace('#include <project_vertex>', `#include <project_vertex>
         vec3 w=(modelMatrix*vec4(transformed,1.)).xyz,ray=w-cameraPosition;float dist=length(ray);vCold=${interior ? '0.' : 'smoothstep(62.,96.,-w.z)'};
         vFog=vec4(skyCol(normalize(vec3(ray.x,abs(ray.y)*.35+dist*.02,ray.z))),mix(1.,(1.-exp(-pow(dist*uFog,1.25)))*${interior ? '.55' : '1.'},uShow));${interior ? WING : ''}${first ? ROPE : ''}`)
       const walls = !interior && !first      // forest and castle: their stonework is drawn in the pixels
-      if (hollow || walls) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('vFog=vec4(', 'vAt=w;vFog=vec4(')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;${hollow || walls ? 'varying vec3 vAt;uniform float uOpen,uFront;' + LAMP : ''}`)
-        .replace('#include <color_fragment>', `${hollow && !interior ? 'if(uOpen>.5&&vAt.z<-176.22&&vAt.y>10.&&vAt.y<28.6&&abs(vAt.x)<(vAt.z<-216.?17.:12.6))discard;' : ''}vec3 own=clamp(vColor.rgb,0.,1.),lit=own*own*4.;${interior ? '' : 'lit*=mix(vec3(1.),max(lit.r,lit.g)>1.2?vec3(.63,.68,.97):vec3(.56,.68,1.02),vCold);'}${walls && !leafy ? 'if(max(lit.r,lit.g)>1.){float d=due(vAt.x,-vAt.z);if(d>0.)lit*=mix(.07,1.,smoothstep(d-1.9,d-.3,uFront));}' : ''}${hollow && interior ? 'lit=min(lit,vec3(.8,.6,.35));' : ''}${walls && !leafy ? MASON : ''}${leafy ? LEAVES : ''}diffuseColor.rgb=lit;`)
+      if (hollow || walls || interior) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('vFog=vec4(', 'vAt=w;vFog=vec4(')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFog;varying float vCold;${hollow || walls || interior ? 'varying vec3 vAt;uniform sampler2D uMarble;uniform float uOpen,uFront;' + LAMP : ''}`)
+        .replace('#include <color_fragment>', `${hollow && !interior ? 'if(uOpen>.5&&vAt.z<-176.22&&vAt.y>10.&&vAt.y<28.6&&abs(vAt.x)<(vAt.z<-216.?17.:12.6))discard;' : ''}vec3 own=clamp(vColor.rgb,0.,1.),lit=own*own*4.;${interior ? '' : 'lit*=mix(vec3(1.),max(lit.r,lit.g)>1.2?vec3(.63,.68,.97):vec3(.56,.68,1.02),vCold);'}${walls && !leafy ? 'if(max(lit.r,lit.g)>1.){float d=due(vAt.x,-vAt.z);if(d>0.)lit*=mix(.07,1.,smoothstep(d-1.9,d-.3,uFront));}' : ''}${interior && !leafy ? POLISH : ''}${hollow && interior ? 'lit=min(lit,vec3(.8,.6,.35));' : ''}${walls && !leafy ? MASON : ''}${leafy ? LEAVES : ''}diffuseColor.rgb=lit;`)
         .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,clamp(vFog.rgb,0.,4.),clamp(vFog.a,0.,1.));\n#include <opaque_fragment>')
     }
     m.customProgramCacheKey = () => 'baked' + interior + hollow + first + leafy
@@ -131,8 +146,8 @@ export async function createWorld(canvas, onProgress) {
   }
   // the ballroom's floor: large slabs of honey marble with hairline joints, one gold line around the room, and in the middle a rose of twelve petals inlaid in gold wire. The candles pool softly on it; the room shows in it, more so from afar
   const marbled = () => { const m = baked(true), was = m.onBeforeCompile; m.transparent = true; m.customProgramCacheKey = () => 'marbled'
-    m.onBeforeCompile = s => { was(s); s.uniforms.uMarble = { value: marble }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;').replace('vFog=vec4(', 'vOn=w;vFog=vec4(')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;uniform sampler2D uMarble;').replace('diffuseColor.rgb=lit;', `
+    m.onBeforeCompile = s => { was(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;').replace('vFog=vec4(', 'vOn=w;vFog=vec4(')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;').replace('diffuseColor.rgb=lit;', `
         vec2 q=vOn.xz-vec2(0.,-272.);float r=length(q),px=max(length(dFdx(q)),length(dFdy(q)));vec2 slab=floor(q/3.2),e=abs(fract(q/3.2)-.5)*3.2;float turn=mod(slab.x+slab.y,2.);vec2 uv=(turn>.5?q.yx:q)/7.+slab*.37;
         vec3 stone=texture2D(uMarble,r<8.?q/8.5+.5:uv).rgb;float joint=smoothstep(.012+px,.0,1.6-max(e.x,e.y))*.16*step(8.3,r);
         #define WIRE(d,t) (smoothstep((t)+px*.9,(t),abs(d))*min(1.,(t)*2.2/px))
@@ -160,6 +175,8 @@ export async function createWorld(canvas, onProgress) {
   sky.frustumCulled = false; sky.renderOrder = 9;   // last, so only the sky you can see is painted
   scene.add(sky)
 
+  // what leaves the library: x, metres along the path, how far about, how high
+  const SPARE = [[-6, 198, .95, 2.4], [-3.3, 204.3, .45, 1], [3.8, 197.5, .45, 1], [-5.15, 189.1, .45, 1]]
   // the last two lamps of the forest change sides, so that right and left take turns all the way from here to the door: y, the post's x, the middle of the road
   const CROSS = [[127, -1.86, .44], [136, 2.627, .327]]
   const outside = new THREE.Group(), inside = new THREE.Group(); scene.add(outside, inside)
@@ -183,7 +200,7 @@ export async function createWorld(canvas, onProgress) {
   // ---- weather that follows her: petals, snow, then candle dust
   const N = MOBILE ? 420 : 900, seeds = Array.from({ length: N * 4 }, Math.random)
   const wrap = (box, vel, sway) => `attribute vec4 sd;void main(){vec3 b=vec3(${box});vec3 p=sd.xyz*b+vec3(${vel})*uTime*(.6+.8*sd.w)+${sway}*vec3(sin(uTime*.9+sd.x*40.),.3*sin(uTime*1.3+sd.y*40.),cos(uTime*.7+sd.z*40.));p=mod(p-uFocus+b*.5,b)-b*.5+uFocus;vec4 m=modelViewMatrix*vec4(p,1.);float d=-m.z;gl_Position=projectionMatrix*m;vS=sd.w*6.283+uTime*(1.+sd.x*2.);`
-  const petals = dots(N, 'vec2 q=gl_PointCoord-.5;float c=cos(vS),s=sin(vS);q=mat2(c,-s,s,c)*q;q.y*=1.3+.9*abs(sin(vS*.7));q.x+=.35*q.y*q.y;if(dot(q,q)>.17)discard;gl_FragColor=vec4(vC.rgb*(.75+.9*q.y+.25),vC.a);', wrap('26.,11.,30.', '.5,-.55,.2', '.6') + 'vC=vec4(mix(vec3(.75,.05,.09),vec3(.95,.45,.42),step(.55,sd.x)),step(sd.y,uAmt)*smoothstep(.5,1.6,d));gl_PointSize=uPx*.075/max(d,.1)*(.6+sd.w);}', THREE.NormalBlending, { sd: seeds })
+  const petals = dots(N, 'vec2 q=gl_PointCoord-.5;float c=cos(vS),s=sin(vS);q=mat2(c,-s,s,c)*q;q.y*=1.3+.9*abs(sin(vS*.7));q.x+=.35*q.y*q.y;if(dot(q,q)>.17)discard;gl_FragColor=vec4(vC.rgb*(.75+.9*q.y+.25),vC.a);', wrap('26.,11.,30.', '.5,-.55,.2', '.6') + 'vC=vec4(mix(vec3(.92,.84,.80),vec3(.90,.55,.60),step(.6,sd.x)),step(sd.y,uAmt)*smoothstep(.5,1.6,d));gl_PointSize=uPx*.075/max(d,.1)*(.6+sd.w);}', THREE.NormalBlending, { sd: seeds })
   const snow = dots(N * 2, 'float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(vC.rgb,min(1.,a*1.8)*vC.a);', wrap('24.,12.,26.', '.35,-1.1,.15', '.5') + 'vC=vec4(.9,.95,1.05,step(sd.y,uAmt)*smoothstep(.4,2.,d));gl_PointSize=uPx*.09/max(d,.1)*(.5+sd.w);}', THREE.NormalBlending, { sd: Array.from({ length: N * 8 }, Math.random) })
   const dust = dots(N, 'gl_FragColor=vec4(vC.rgb*texture2D(map,gl_PointCoord).a*vC.a,1.);', wrap('18.,8.,22.', '.05,.07,.0', '.4') + 'vC=vec4(1.,.66,.3,uAmt*(.5+.5*sin(vS*1.4))*smoothstep(.5,2.,d));gl_PointSize=uPx*.055/max(d,.1)*(.4+sd.w);}', THREE.AdditiveBlending, { sd: seeds })
   allPts.push(petals, snow, dust); scene.add(petals, snow, dust)
@@ -219,7 +236,8 @@ export async function createWorld(canvas, onProgress) {
     const m = new THREE.MeshBasicMaterial({ vertexColors: true })
     const wax = paint(new THREE.CylinderGeometry(.034, .036, .22, 8).translate(0, 1.76, 0), y => y > 1.8 ? [1.5, 1.15, .7] : [.8, .6, .36]), flame = paint(new THREE.SphereGeometry(.022, 8, 6).scale(1, 2.2, 1).translate(0, 1.93, 0), () => [5, 3.4, 1.5])
     for (const [x, y] of LAMPS) { const o = new THREE.Group(); o.position.set(x, 16, -y); for (const a of [0, 2, 4]) for (const g of [wax, flame]) { const c = new THREE.Mesh(g, m); c.position.set(Math.cos(a) * .12, 0, -Math.sin(a) * .12); o.add(c) } inside.add(o) } }
-  const doors = [createDoor({ half: 2.2, spring: 4.4, z: -247.55, from: 246.95, to: 249.85 }), createDoor({ half: 3, spring: 5, z: -294.45, from: 293.95, to: 295.3 })]; inside.add(...doors, createTrough([0, -304]))
+  const doors = [createDoor({ half: 2.2, spring: 4.4, z: -247.55, from: 246.95, to: 249.85 }), createDoor({ half: 3, spring: 5, z: -294.45, from: 293.95, to: 295.3, open: true })], glass = createGlass(), URNS = [[-5.5, 298.5], [5.5, 298.5], [-5.5, 303], [5.5, 303]]; inside.add(...doors, glass, createTrough([0, -304]), createUrns(URNS))
+  const flowers = createFlowers({ list: blooms, material: nature.material, sprig, uTime: U.uTime, glow: nature.glow, climb: nature.climb, lift: (x, y) => y < 300 && y > 296 ? 0 : y < 296 ? .4 : Math.hypot(x, y - 304) > 11.1 && y > 304.6 ? .4 : 0, mobile: MOBILE }), columns = createColumns(marble); outside.add(flowers.outside); inside.add(flowers.inside, columns)
   const trail = createTrail([0, -300], dots, glowTex, glint()); allPts.push(trail.lamps)
   inside.add(createHills([0, -300], MOODS.at(-1)[2], MOBILE, trail), trail.root)
   const gate = createGate(nature.material, glowTex); outside.add(gate.root); inside.add(gate.beam); scene.add(gate.air)
@@ -251,7 +269,7 @@ export async function createWorld(canvas, onProgress) {
   inside.visible = false
 
   let floor = null, arrived = false
-  const forest = beyond.then(g => { tidy(g.scene, CROSS.map(([y, x, mid]) => ({ z: [y - .5, y + .5], piece: p => Math.abs(p.mid[2] + y) < .02 && Math.abs(p.mid[0] - x) < .6 && Math.max(p.size[0], p.size[2]) < .6 && { turn: [mid, -y] } }))); outside.add(settle(g.scene, matB)); arrived = true })
+  const forest = beyond.then(g => { tidy(g.scene, CROSS.map(([y, x, mid]) => ({ z: [y - .5, y + .5], piece: p => Math.abs(p.mid[2] + y) < .02 && Math.abs(p.mid[0] - x) < .6 && Math.max(p.size[0], p.size[2]) < .6 && { turn: [mid, -y] } })).concat({ z: [163.4, 171.6], piece: ({ min, max, mid, size }) => BEDS.some(([x, y]) => Math.hypot(mid[0] - x, mid[2] + y) < 1.05) && mid[1] > 16.06 && max[1] < 18.3 && Math.max(...size) < 2 && 'drop' })); outside.add(settle(g.scene, matB)); arrived = true })
   const ready = interior.then(([g, intData]) => {
     // the stiff curtains at the ballroom's two doors make way for those of doors.js, and the bushes along the balustrade, which stood on the bare floor, are lifted into its trough
     const curtain = (from, to) => ({ min, max, size }) => { const a = Math.min(Math.abs(min[0]), Math.abs(max[0])), b = Math.max(Math.abs(min[0]), Math.abs(max[0])); return min[0] * max[0] > 0 && a > from - .1 && b < to + .1 && (size[1] > 9 || (size[1] < .5 && min[1] > 18.9 && max[1] < 19.8 && size[0] > .4)) && 'drop' }
@@ -260,6 +278,15 @@ export async function createWorld(canvas, onProgress) {
     // the lectern goes as well: it stood where the cards of the library hang
     tidy(g.scene, [{ z: [198.8, 200.2], piece: ({ min, max, mid, size }) => Math.hypot(mid[0] - 2.5, mid[2] + 199.5) < .2 && min[1] > 15.9 && max[1] < 17.4 && size[0] < 1.1 && size[2] < 1.1 && size[1] > .3 && 'drop' },
       { z: [249.3, 249.79], piece: curtain(1.1, 3.4) }, { z: [293.5, 293.97], piece: curtain(1.9, 4.2) }, { z: [293.8, 294.1], piece: bare },
+      // and the rays of gold high over that door
+      { z: [293.4, 294.1], piece: ({ mid, size }) => { const r = Math.hypot(mid[0], mid[1] - 28); return r > .8 && r < 2.6 && Math.max(...size) < 1.6 && 'drop' } },
+      // the curtains along the sides hung half in the wall: they come out into the room
+      { z: [250, 293.9], piece: ({ mid, size }) => Math.abs(mid[0]) > 15.5 && Math.abs(mid[0]) < 16.4 && [-17.6, -10.6, -3.5, 3.5, 10.6, 17.6].some(o => [-2.1, 2.1].some(q => Math.abs(-mid[2] - 271.9 - o - q) < .85)) && size[2] < 2 && (size[1] > 7.5 || (Math.max(...size) < .9 && mid[1] > 18.8 && mid[1] < 20)) && [-.32 * Math.sign(mid[0]), 0, 0] },
+      // the library was a little full: one of its two globes and three piles of loose books go
+      { z: [186, 213], piece: ({ min, max, mid, size }) => min[1] > 15.93 && mid[1] > 16.03 && Math.max(...size) < 2.4 && SPARE.some(([x, y, r, h]) => Math.hypot(mid[0] - x, mid[2] + y) < r && max[1] < 16 + h) && 'drop' },
+      // the columns of the ballroom and the urns of the terrace make way for finer ones (columns.js, doors.js)
+      { z: [249.4, 294.6], piece: ({ min, max, mid, size }) => { const d = Math.abs(Math.abs(mid[0]) - 14.9), y = (-mid[2] - 250.4) / 43 * 7; return d < .12 && Math.abs(y - Math.round(y)) < .02 && Math.max(size[0], size[2]) < 2.1 && min[1] > 15.9 && max[1] < 25.4 && 'drop' } },
+      { z: [297.5, 304], piece: ({ min, max, mid, size }) => URNS.some(([x, y]) => Math.hypot(mid[0] - x, mid[2] + y) < .85) && Math.max(...size) > .25 && size[0] < 2 && min[1] > 15.7 && mid[1] < 16.95 && mid[1] > 16.05 && max[1] < 17.4 && 'drop' },
       // two lamps of the terrace stood right behind her wings and her wand: they and their pillars move apart along the balustrade
       { z: [303, 318.5], piece: ({ min, max, mid, size }) => { const s = Math.sign(mid[0]); if (Math.hypot(mid[0] - s * ASIDE[0], mid[2] + ASIDE[1]) < .3 && Math.max(size[0], size[2]) < 1.3 && (size[0] > .7 || min[1] > 17.2)) return [s * (ASIDE[2] - ASIDE[0]), 0, ASIDE[1] - ASIDE[3]]; const d = Math.hypot(mid[0], mid[2] + 304); return min[1] > 15.7 && max[1] > 16.03 && mid[1] < 17.6 && Math.max(...size) < .6 && d > 11.1 && d < 13.38 && mid[2] < -304.6 ? .4 : 0 } },
       // and the bushes of the ballroom into their pots (details.js)
@@ -268,7 +295,7 @@ export async function createWorld(canvas, onProgress) {
     // polished ballroom floor: the room again, mirrored, under a translucent floor
     const pick = n => g.scene.getObjectByName(n)
     pick('ballfloor').removeFromParent(); floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 45, 12, 18).rotateX(-Math.PI / 2), marbled()); floor.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(floor.geometry.attributes.position.count * 3).fill(.5), 3)); floor.position.set(0, 16, -272.3); floor.renderOrder = 2; inside.add(floor)
-    const flip = new THREE.Group(); flip.scale.y = -1; flip.position.y = 32 - .03; const twin = pick('ballroom').clone(); g.scene.updateMatrixWorld(true); twin.matrix.copy(pick('ballroom').matrixWorld); twin.matrixAutoUpdate = false; twin.traverse(o => { if (o.isMesh) o.material = worn(o, matM) }); flip.add(twin, ...[...doors, ...details.mirrored].map(d => d.clone())); inside.add(flip); floor.userData.flip = flip
+    const flip = new THREE.Group(); flip.scale.y = -1; flip.position.y = 32 - .03; const twin = pick('ballroom').clone(); g.scene.updateMatrixWorld(true); twin.matrix.copy(pick('ballroom').matrixWorld); twin.matrixAutoUpdate = false; twin.traverse(o => { if (o.isMesh) o.material = worn(o, matM) }); flip.add(twin, ...[...doors, glass, columns, flowers.hall, ...details.mirrored].map(d => d.clone())); inside.add(flip); floor.userData.flip = flip; floor.userData.ways = [glass, flip]
     size()
   })
 
@@ -383,7 +410,7 @@ export async function createWorld(canvas, onProgress) {
     // where the links are, out in front of her at the depth of the star, for the dust that goes with them
     if (S.guests && y > 300) { cam.updateMatrixWorld(); wand.tip(v1).project(cam); const z = v1.z; S.guests.forEach(c => (c.p ||= new THREE.Vector3()).set(c.at[0] / innerWidth * 2 - 1, 1 - c.at[1] / innerHeight * 2, z).unproject(cam)) }
     wand.update(dt, { on: has, lean, hide: rd, cast: S.spray || 0, guests: y > 300 ? S.guests : null, still: still || CALM, face: cam.position })
-    outside.visible = camP.z > -177.5; inside.visible = y > 148; open.value = +inside.visible; if (floor) floor.userData.flip.visible = y > 238 && y < 300
+    outside.visible = camP.z > -177.5; inside.visible = y > 148; open.value = +inside.visible; if (floor) { floor.userData.flip.visible = y > 238 && y < 300; if (y > 236) glass.userData.open(y, floor.userData.ways) }
     const w = [1 - sst(y, 58, 84), sst(y, 70, 92) * (1 - .55 * sst(y, 172, 181)) * (1 - Math.max(gate.shut(), sst(y, 188, 196))), sst(y, 168, 183)]      // it snows into the library until the doors have closed
     ;[petals, snow, dust].forEach((s, i) => { s.visible = w[i] > .01; s.material.uniforms.uAmt.value = w[i] * (i ? 1 : .55); s.material.uniforms.uFocus.value.copy(cam.position).add(v2.set(0, 0, -10)) })
     renderer.toneMappingExposure *= 1 + .16 * gate.update(y, U.uTime.value, dt, still || CALM)      // stepping in, the eye is dazzled a little

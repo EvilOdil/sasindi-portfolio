@@ -11,7 +11,7 @@ const cover = (x, y) => (y - 71 + 3.6 * noise(x * .45, y * .45) + 1.6 * noise(x 
 
 export function createNature({ U, SKY, DECL, land, light, stones, turf, bark, sprig, shown, mobile }) {
   const glow = (x, y) => { const [i, u] = seat(OFF, x - px(y)), [j, v] = seat(ROWS, y), q = (a, b, c) => (light[(b * W + a) * 3 + c] / 255) ** 2 * 4; return [0, 1, 2].map(c => (q(i, j, c) * (1 - u) + q(i + 1, j, c) * u) * (1 - v) + (q(i, j + 1, c) * (1 - u) + q(i + 1, j + 1, c) * u) * v) }
-  const root = new THREE.Group()
+  const root = new THREE.Group(), climb = [], C = dice(91)      // climb: where a small rose opens in the ivy of the castle
   // every piece here fades into the same air as the baked world (world.js, `baked`)
   const material = (vert, frag, { head = '', both = false, more = {} } = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, uShow: shown, ...more }, side: both ? THREE.DoubleSide : THREE.FrontSide,
     vertexShader: `varying vec4 vFog;varying float vCold,vLate;varying vec3 vCol;uniform float uShow;${DECL}${SKY}${head}\nvoid main(){vec3 w;${vert}\nvec3 ray=w-cameraPosition;float dist=length(ray);vCold=smoothstep(62.,96.,-w.z);vLate=(1.-smoothstep(-6.,3.,uFront+4.2+w.z))*smoothstep(72.,84.,-w.z)*(1.-smoothstep(160.,173.,-w.z));vFog=vec4(skyCol(normalize(vec3(ray.x,abs(ray.y)*.35+dist*.02,ray.z))),mix(1.,1.-exp(-pow(dist*uFog,1.25)),mix(1.,uShow,smoothstep(74.,80.,-w.z))));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -140,7 +140,7 @@ export function createNature({ U, SKY, DECL, land, light, stones, turf, bark, sp
   { // ---- a little ivy at the gate, on the walls beside it and next to the castle doors: a few vines that climb and thin out, drawn with the sprigs of the trees
     const R = dice(47), p = [], c = [], t = [], i = [], GREEN = [[.085, .125, .060], [.105, .140, .066], [.070, .108, .056]]
     const leaf = (x, y, h, nx, nz, s) => { const a = -Math.PI / 2 + (R() - .5) * 2.1, tilt = (R() - .5) * .3, k = p.length / 3, half = R() < .5 ? 0 : .5, flip = R() < .5, col = GREEN[Math.floor(R() * 3)].map(v => v * (.75 + .5 * R())), out = .04 + .10 * R()
-      for (const [u, v] of [[-.15, -.6], [1.05, -.6], [1.05, .6], [-.15, .6]]) { const U = (u * Math.cos(a) - v * Math.sin(a)) * s, V = (u * Math.sin(a) + v * Math.cos(a)) * s, o = out + (u * .16 + v * tilt) * s; p.push(x - nz * U + nx * o, h + V, -y + nx * U + nz * o); c.push(...col.map(q => q * (u > 0 ? 1.12 : .8))); t.push(half + (u > 0 ? .5 : 0), (v > 0) !== flip ? 1 : 0) } i.push(k, k + 1, k + 2, k, k + 2, k + 3) }
+      for (const [u, v] of [[-.15, -.6], [1.05, -.6], [1.05, .6], [-.15, .6]]) { const U = (u * Math.cos(a) - v * Math.sin(a)) * s, V = (u * Math.sin(a) + v * Math.cos(a)) * s, o = out + (u * .16 + v * tilt) * s; p.push(x - nz * U + nx * o, h + V, -y + nx * U + nz * o); c.push(...col.map(q => q * (u > 0 ? 1.12 : .8))); t.push(half + (u > 0 ? .5 : 0), (v > 0) !== flip ? 1 : 0) } i.push(k, k + 1, k + 2, k, k + 2, k + 3); if (h > 16.5 && C() < .085) climb.push([x, y, h, nx, nz]) }
     // on a flat wall: from (u, 0) it climbs to `tall`, keeping within [a, b]; `put` turns wall metres into a place
     const vine = (u, tall, a, b, put, big = .42) => { let d = (R() - .5) * .4; for (let h = .05; h < tall; h += .15) { d = d * .92 + (R() - .5) * .3; u = Math.min(b, Math.max(a, u + d * .16)); const thin = 1 - .6 * h / tall; for (let q = 0; q < 1 + 1.6 * thin; q++) put(u + (R() - .5) * .75 * thin, h + (R() - .5) * .2, big * (.7 + .5 * R()) * (.55 + .45 * thin)) } }
     const front = y => (u, h, s) => leaf(u, y, 16 + h, 0, 1, s)
@@ -149,5 +149,5 @@ export function createNature({ U, SKY, DECL, land, light, stones, turf, bark, sp
       for (const [u, h] of [[5.4, 5.4], [6.1, 3.0], [10.9, 4.4]]) vine(s * u, h, s * u - .7, s * u + .7, front(174.40), .46) }
     const mat = material('w=position;vCol=color;vT=uv;', 'vec4 g=texture2D(uSprig,vT);float a=clamp((g.a-.5)/max(fwidth(g.a),.02)+.5,0.,1.);if(a<.03)discard;lit*=g.rgb*1.7;', { both: true, head: 'attribute vec3 color;varying vec2 vT;uniform sampler2D uSprig;', more: { uSprig: { value: sprig } } }); mat.alphaToCoverage = true; mat.fragmentShader = mat.fragmentShader.replace(/,1\.\);\}$/, ',a);}')
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(i); add(g, mat, 166, 24, 0, 20) }
-  return { root, material }
+  return { root, material, glow, climb }
 }
